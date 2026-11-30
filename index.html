@@ -80,7 +80,7 @@
 <div class="actions"><button class="primary" id="build">Подобрать банкет</button><p id="status" class="legend" role="status" aria-live="polite"></p></div></section>
 <div class="grid staff-grid">
 <section class="box"><h2 class="staff-title">Готовое меню</h2><div id="order"></div></section>
-<section class="box totals sticky"><h2 class="staff-title">Смета банкета</h2><div id="summary" aria-live="polite"></div><div class="actions"><button class="primary" id="copy" disabled>Скопировать для гостя</button><button id="print" disabled>Смета гостю / PDF</button><button id="csv" disabled>Смета гостю / CSV</button></div><div id="copyStatus" class="legend status-line" role="status"></div><textarea id="copyBuffer" hidden readonly aria-label="Гостевая смета"></textarea></section>
+<section class="box totals sticky"><h2 class="staff-title">Смета банкета</h2><div id="summary" aria-live="polite"></div><div class="actions"><button class="primary" id="copy" disabled>Скопировать для гостя</button><button id="print" disabled>Смета гостю / PDF</button><button id="csv" disabled>Смета гостю / Excel</button></div><div id="copyStatus" class="legend status-line" role="status"></div><textarea id="copyBuffer" hidden readonly aria-label="Гостевая смета"></textarea></section>
 </div>
 <footer>Обычное меню зала. Для корпоративов с программой действует отдельное банкетное меню. Перед отправкой проверьте наличие и согласуйте алкоголь с гостем.</footer>
 </main><dialog id="swapDialog" class="swap-dialog"><h2>Заменить позицию</h2><p id="swapOriginal" class="legend"></p><label class="field"><span>Найти в меню</span><input type="search" id="swapSearch" placeholder="Например, хачапури"></label><label class="field"><span>Новая позиция</span><select id="swapPick"></select></label><div class="actions"><button type="button" class="primary" id="swapApply">Заменить</button><button type="button" id="swapCancel">Отмена</button></div></dialog><dialog id="guestPreview" aria-label="Гостевая смета"><div class="proposal-tools"><button type="button" id="closeGuestPreview">К калькулятору</button><p>Гостевая смета</p><button type="button" class="primary" id="saveGuestPdf">Сохранить PDF</button></div><article class="guest-print" id="guestPrint"></article></dialog>
@@ -310,6 +310,75 @@ async function openGuestPreview(){
  const gallery=page.querySelector('.gp-gallery');if(gallery&&!gallery.children.length)gallery.remove();
  print.disabled=false;print.textContent='Сохранить PDF';
 }
+
+function guestXlsx(g){
+ const [venue,address,,map]=GUEST_VENUES[g.restaurant];
+ const xml=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[x]));
+ const head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main', rn='http://schemas.openxmlformats.org/officeDocument/2006/relationships', pn='http://schemas.openxmlformats.org/package/2006/relationships';
+ const rows=[], merges=[], letters='ABCDE', rels=[], links=[];
+ function row(cells,h=23,span=null){
+  const n=rows.length+1;
+  if(span)merges.push('A'+n+':E'+n);
+  rows.push('<row r="'+n+'" ht="'+h+'" customHeight="1">'+cells.map(([v,s],i)=>{
+   const ref=letters[i]+n;
+   if(typeof v==='number'){if(!Number.isFinite(v))throw Error('Invalid quote amount');return '<c r="'+ref+'" s="'+s+'"><v>'+v+'</v></c>';}
+   return v==null?'<c r="'+ref+'" s="'+s+'"/>':'<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>';
+  }).join('')+'</row>');return 'A'+n;
+ }
+ const band=(v,s,h)=>row([[v,s],[null,s],[null,s],[null,s],[null,s]],h,true);
+ const link=(ref,to)=>{const id='rId'+(rels.length+1);links.push('<hyperlink ref="'+ref+'" r:id="'+id+'"/>');rels.push('<Relationship Id="'+id+'" Type="'+rn+'/hyperlink" Target="'+xml(to)+'" TargetMode="External"/>');};
+ band('ПРАЗДНИК В СУПРЕ!',1,37);
+ band(venue+' · Владивосток',2,26);
+ link(band(address+' · ежедневно 11:00–00:00 · на карте',3,25),map);
+ band('Планируем праздник: +7 (423) 202-99-60 · helpsupra@supravl.ru',4,25);
+ row([['СМЕТА БАНКЕТА',5],['ГОСТЕЙ',5],[g.n,6],['НА ГОСТЯ',5],[Number(g.price.toFixed(2)),7]],27);
+ row([['МЕНЮ ЦЕЛИКОМ',5],[null,5],[null,5],[null,5],[g.total,7]],29);
+ row([['Позиция',8],['Выход',8],['Порций',8],['Цена, ₽',8],['Сумма, ₽',8]],23);
+ for(const [k,title] of g.labels){
+  const list=g.lines.filter(l=>l.it.c===k);
+  if(!list.length)continue;
+  band(title.toUpperCase(),9,24);
+  list.forEach((l,i)=>{const m=i%2;row([[l.it.n,m?13:10],[l.it.ml?nf(l.it.ml)+' мл':l.it.w?nf(l.it.w)+' г':'',m?13:10],[l.q,m?14:11],[l.it.p,m?15:12],[l.p,m?15:12]],l.it.n.length>45?37:24);});
+ }
+ row([['ИТОГО ЗА МЕНЮ',5],[null,5],[null,5],[null,5],[g.total,7]],27);
+ band('Предварительное меню. Дату, наличие блюд и условия банкета подтвердит ресторан.',4,27);
+ const ct='http://schemas.openxmlformats.org/package/2006/content-types';
+ const sheet=head+'<worksheet xmlns="'+ns+'" xmlns:r="'+rn+'"><sheetPr><tabColor rgb="FFF6CA21"/><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:E'+rows.length+'"/><sheetViews><sheetView showGridLines="0" workbookViewId="0" zoomScale="100"><pane ySplit="7" topLeftCell="A8" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A8" sqref="A8"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="20"/><cols>'+
+ [49,13,11,15,17].map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+
+ '</cols><sheetData>'+rows.join('')+'</sheetData><mergeCells count="'+merges.length+'">'+merges.map(ref=>'<mergeCell ref="'+ref+'"/>').join('')+'</mergeCells><hyperlinks>'+links.join('')+'</hyperlinks><printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.30" bottom="0.30" header="0" footer="0"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>';
+ const styles=head+'<styleSheet xmlns="'+ns+'"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.## &quot;₽&quot;"/><numFmt numFmtId="165" formatCode="#,##0.00 &quot;₽&quot;"/></numFmts>'+
+ '<fonts count="6">'+[[11,'1D2545',0],[25,'FFFFFF',1],[13,'FFFFFF',1],[11,'1D2545',1],[12,'FFFFFF',1],[11,'B81817',1]].map(([size,color,b])=>'<font>'+ (b?'<b/>':'')+'<sz val="'+size+'"/><color rgb="FF'+color+'"/><name val="Arial"/></font>').join('')+
+ '</fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+['1D2545','F6CA21','EEF0F6','FFFFFF'].map(c=>'<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/><bgColor indexed="64"/></patternFill></fill>').join('')+
+ '</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFDDE1E9"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="16">'+
+ [[0,0,0,0,'left'],[1,2,0,0,'left'],[2,2,0,0,'left'],[5,4,0,0,'left'],[0,4,0,0,'left'],[3,3,0,0,'left'],[3,3,0,0,'center'],[3,3,165,0,'right'],[4,2,0,0,'center'],[4,2,0,0,'left'],[0,5,0,1,'left'],[0,5,0,1,'center'],[0,5,165,1,'right'],[0,4,0,1,'left'],[0,4,0,1,'center'],[0,4,165,1,'right']].map(([font,fill,num,border,align])=>'<xf numFmtId="'+num+'" fontId="'+font+'" fillId="'+fill+'" borderId="'+border+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="'+align+'" vertical="center" wrapText="'+(align==='left'?'1':'0')+'" indent="1"/></xf>').join('')+
+ '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ const files={
+ '[Content_Types].xml':head+'<Types xmlns="'+ct+'"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+ '_rels/.rels':head+'<Relationships xmlns="'+pn+'"><Relationship Id="rId1" Type="'+rn+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+ 'xl/workbook.xml':head+'<workbook xmlns="'+ns+'" xmlns:r="'+rn+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="Смета банкета" sheetId="1" r:id="rId1"/></sheets></workbook>',
+ 'xl/_rels/workbook.xml.rels':head+'<Relationships xmlns="'+pn+'"><Relationship Id="rId1" Type="'+rn+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+rn+'/styles" Target="styles.xml"/></Relationships>',
+ 'xl/worksheets/sheet1.xml':sheet,
+ 'xl/worksheets/_rels/sheet1.xml.rels':head+'<Relationships xmlns="'+pn+'">'+rels.join('')+'</Relationships>',
+ 'xl/styles.xml':styles
+ };
+ return guestZip(files);
+}
+function guestZip(files){
+ const chunks=[], central=[], enc=new TextEncoder(), u32=(v,p,x)=>v.setUint32(p,x,true),u16=(v,p,x)=>v.setUint16(p,x,true);
+ const packet=n=>{const a=new Uint8Array(n);return [a,new DataView(a.buffer)];};
+ const crc=a=>{let v=-1;for(const x of a){v^=x;for(let i=0;i<8;i++)v=(v>>>1)^((v&1)?0xedb88320:0);}return (v^-1)>>>0;};
+ let off=0,cd=0;
+ for(const [path,data] of Object.entries(files)){
+  const name=enc.encode(path),body=enc.encode(data),sum=crc(body);
+  const [a,v]=packet(30);u32(v,0,0x04034b50);u16(v,4,20);u16(v,12,33);u32(v,14,sum);u32(v,18,body.length);u32(v,22,body.length);u16(v,26,name.length);
+  const [d,w]=packet(46);u32(w,0,0x02014b50);u16(w,4,20);u16(w,6,20);u16(w,14,33);u32(w,16,sum);u32(w,20,body.length);u32(w,24,body.length);u16(w,28,name.length);u32(w,42,off);
+  chunks.push(a,name,body);central.push(d,name);off+=a.length+name.length+body.length;cd+=d.length+name.length;
+ }
+ const [e,z]=packet(22),n=Object.keys(files).length;u32(z,0,0x06054b50);u16(z,8,n);u16(z,10,n);u32(z,12,cd);u32(z,16,off);
+ return new Blob([...chunks,...central,e],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
 function canSend(c,r){
  if(!r||r.error||!r.knownTarget)return false;
  const f=r.food,b=r.bar,t=r.title??titleRules(c,f);
@@ -446,7 +515,7 @@ function attach(){
  $('print').onclick=openGuestPreview;
  $('closeGuestPreview').onclick=()=>$('guestPreview').close();
  $('saveGuestPdf').onclick=()=>window.print();
- $('csv').onclick=()=>{if(!latest)return;const q=x=>'"'+String(x??'').replace(/^[=+@\-]/,"'$&").replaceAll('"','""')+'"';const g=latest,rows=[['Супра',g.restaurant,'Гостей',g.n],['Категория','Позиция','Порций','Г / порция','Мл / порция','Цена порции, ₽','Сумма, ₽'],...g.lines.map(l=>[CAT[l.it.c],l.it.n,l.q,l.it.w||'',l.it.ml||'',l.it.p,l.p]),['Итого',null,null,null,null,null,g.total]];const b=new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(b),el=document.createElement('a');el.href=url;el.download='Супра — смета гостю.csv';el.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ $('csv').onclick=()=>{if(!latest)return;const b=guestXlsx(latest),url=URL.createObjectURL(b),el=document.createElement('a');el.href=url;el.download='Супра — смета '+latest.restaurant+'.xlsx';el.click();setTimeout(()=>URL.revokeObjectURL(url),3000);};
  $('status').textContent='Нажмите «Подобрать банкет», чтобы собрать смету.';
 }
 if(typeof window!=='undefined')attach();
