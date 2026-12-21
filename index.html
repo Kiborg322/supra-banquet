@@ -21,7 +21,7 @@
 <div class="field budget-block"><span>Бюджет на гостя, ₽</span><div class="budget-range"><label><span>От</span><input id="low" aria-label="Бюджет на гостя от, ₽" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0"></label><label><span>До</span><input id="high" aria-label="Бюджет на гостя до, ₽" type="number" inputmode="numeric" min="1" max="100000" step="1" value="2000"></label></div><div class="dual-slider" id="budgetTrack"><div class="range-rail"><div class="range-fill" id="budgetFill"></div></div><input id="lowSlider" type="range" min="0" max="10000" step="1" value="0" aria-label="Нижняя граница бюджета"><input id="highSlider" type="range" min="0" max="10000" step="1" value="2000" aria-label="Верхняя граница бюджета"></div><div class="range-labels"><span>0 ₽</span><span id="budgetMaxLabel">10 000 ₽</span></div><p class="legend">Допуск −1% / +5% от границ. С/с и наполняемость важнее точной суммы.</p></div>
 <label class="field"><span>Пожелание по бару</span><select id="barMode"><option value="balanced">Сбалансированный</option><option value="alcohol">Алкоголь</option><option value="dry">Без алкоголя</option></select></label>
 </div>
-<label style="display:flex;align-items:flex-start;gap:9px;margin:12px 0;cursor:pointer"><input type="checkbox" id="extended" style="flex:none;width:18px;height:18px;min-height:0;margin:2px 0"><span>Расширенная подача напитков <span class="legend" style="display:block">От 8 гостей, до 1,25 л на человека с учётом чая и кофе. В алкогольном режиме до 300 мл вина и 50 мл настоек. Включайте по согласованию с гостем.</span></span></label>
+<label style="display:flex;align-items:flex-start;gap:9px;margin:12px 0;cursor:pointer"><input type="checkbox" id="extended" style="flex:none;width:18px;height:18px;min-height:0;margin:2px 0"><span>Расширенная подача напитков <span class="legend" style="display:block">От 8 гостей, до 1,25 л на человека с учётом чая. Кофе добавляется только вручную. В алкогольном режиме до 300 мл вина и 50 мл настоек. Включайте по согласованию с гостем.</span></span></label>
 <fieldset class="accent-set"><legend>Акценты кухни</legend><p class="legend">Акценты вместе составят 50–70% веса еды, без напитков. «Сбалансированно» — закуски, салаты, горячее, мангал, выпечка и подходящий по себестоимости десерт. Приоритет у популярных блюд с высокой маржой на порцию.</p><div class="accent-buttons" id="accents"><button type="button" data-accent="balance" aria-pressed="true">Сбалансированно</button><button type="button" data-accent="light" aria-pressed="false">Лёгкое</button><button type="button" data-accent="grill" aria-pressed="false">Мангал</button><button type="button" data-accent="bake" aria-pressed="false">Выпечка</button></div></fieldset>
 <p id="portionWarning" class="legend" role="status" hidden></p><div id="fitNotice" class="message bad" role="status" hidden></div>
 <div class="actions"><button class="primary" id="build">Подобрать банкет</button><p id="status" class="legend" role="status" aria-live="polite"></p></div></section>
@@ -41,6 +41,8 @@ const $=id=>document.getElementById(id),nf=(x,k=0)=>new Intl.NumberFormat('ru-RU
 const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const positive=x=>Number.isFinite(x)&&x>0;
 const confirmed=(it,rest)=>positive(it.p)&&positive(it.c==='bar'?it.ml:it.w)&&positive(portionFactor(it))&&positive(cost(it,rest));
+// Coffee is a manager's choice, including seasonal coffee drinks outside the usual ID family.
+const coffeeItem=it=>it.c==='bar'&&(/^bar-coffee-/i.test(it.id)||/(?:кофе|кофей|капучино|эспрессо|американо|латте|макиато|мокотидзе|мокка|флэт[ -]?уайт|раф(?:\s|$)|coffee|espresso|cappuccino|latte|macchiato)/i.test(it.n));
 const alcoholItem=it=>it.c==='bar'&&!/безалкогольн|б\/а/i.test(it.n)&&(/^(Вино|Игристое|Настойка|Сет настоек|Чача|Хреновуха|Водка|Виноградная водка|Джин|Коньяк|Полугар|Пиво|Циндао|Коктейль|Глинтвейн|Морской бой)/i.test(it.n)||/^bar-(nal|cock|beer|chacha|vodka)-/.test(it.id));
 // Reproducible search. Input order and the number of previous requests cannot affect results.
 function sequence(seed){
@@ -58,7 +60,7 @@ function drinkAmounts(c,lines){
  for(const {it,q} of lines){
   const ml=it.ml*q;total+=ml;
   if(/^Морс/i.test(it.n))juice+=ml;
-  if(/^bar-coffee-/.test(it.id))coffee+=q;
+  if(coffeeItem(it))coffee+=q;
   const isLemon=/^Лимонад/i.test(it.n);
   if(!isLemon&&!/^Коктейль/i.test(it.n))continue;
   if(isLemon)lemonade+=ml;
@@ -84,49 +86,50 @@ function volumeNote(c,r){
  return notes.length?'Ручной выбор. '+notes.join(' '):'';
 }
 // For a full banquet the volumes and the number of alcoholic servings are
-// determined by party size and service mode only. Rotate wines, tea, coffee
+// determined by party size and service mode only. Rotate wines, tea
 // and pitchers within that envelope, retaining the price/margin frontier.
-function fullService(c,available,reference){
+function fullService(c,available){
  const {n,barMode:mode,rest}=c;
  if(n<8)return [];
  const dry=mode==='dry',strong=mode==='alcohol';
  const items=available.filter(x=>x.c==='bar');
  const family=(prefix,ml)=>items.filter(x=>x.id.startsWith('bar-'+prefix)&&x.ml===ml).sort((a,b)=>preference(b)-preference(a));
  const wine=items.filter(x=>/^(Вино|Игристое)/.test(x.n)&&x.ml===750).sort((a,b)=>preference(b)-preference(a));
- const juice=family('mors',1000),tea=family('tea',1000),pots=family('tea',500),coffee=family('coffee',200);
+ const juice=family('mors',1000),tea=family('tea',1000),pots=family('tea',500),halves=family('mors',500),water=family('water',500);
  const lemon=family('lemon',1000),small=family('lemon',500),sets=family('nal-set',500),shots=family('nal-melon',50);
- if(!c.extended&&!reference)return [];
- const ml=prefix=>reference.lines.reduce((v,l)=>v+(prefix.test(l.it.n)?l.q*l.it.ml:0),0);
- const count=c.extended?(dry?0:Math.floor(n*(strong?300:180)/750)):ml(/^(Вино|Игристое)/)/750;
- const tastings=c.extended?(dry?0:Math.floor(n*(strong?50:25)/50)):ml(/^(Сет|Настойка)/)/50;
- if(!Number.isInteger(count)||!Number.isInteger(tastings))return [];
- const restMl=(c.extended?(dry||strong?1250:1200)*n:ml(/^/))-750*count-50*tastings;
+ // Fix quantities before looking at prices. Whole bottles, shared
+ // pitchers and a single tea service. The budget may change flavours only.
+ const high=c.target.barFill>5;
+ const low=strong?181:75,max=strong?300:180,usual=strong?225:150;
+ const count=dry?0:Math.min(Math.floor(n*max/750),Math.max(Math.ceil(n*low/750),Math.round(n*(c.extended?max:usual)/750)));
+ if(!dry&&count*750<low*n)return [];
+ const tastings=dry?0:Math.floor(n*(c.extended&&strong?50:25)/50);
+ const serving=c.extended?(dry||strong?1250:1200):high?(dry?1250:1150):dry?900:strong?825:820;
+ const restMl=serving*n-750*count-50*tastings;
  const pairs=[];
- if(!dry&&(!wine.length||sets.length<2||!shots.length)||[juice,coffee,tea,pots,lemon,small].some(g=>g.length<2))return [];
+ if(!dry&&(!wine.length||sets.length<2||!shots.length)||[juice,halves,water,tea,pots,lemon,small].some(g=>g.length<2))return [];
  if(dry)pairs.push([]);
  else for(let a=0;a<wine.length;a++){
   pairs.push([[wine[a],count]]);
   for(let b=a+1;b<wine.length;b++){
-   for(const portion of new Set([Math.floor(count/2),Math.max(1,Math.round(count*.25)),count-Math.max(1,Math.round(count*.25))])){
+   for(const portion of new Set([Math.floor(count/2),Math.round(count/3),Math.round(2*count/3),count-Math.max(1,Math.round(count/8)),Math.max(1,Math.round(count*.25)),count-Math.max(1,Math.round(count*.25))])){
     if(portion>0&&portion<count)pairs.push([[wine[a],portion],[wine[b],count-portion]]);
    }
   }
  }
  const bins=new Map();
- for(let i=0;i<36;i++){
-  // Three usual non-alcoholic courses: shared cold drinks, a tea service
-  // (either 1 L pots or 0.5 L for two) and individual coffee.
-  const lemonQ=c.extended?Math.floor(Math.min(lemonLimit(c)*300,n*(dry?300:150))/500):ml(/^Лимонад/)/500;
-  if(lemonQ&&lemonQ<2||!Number.isInteger(lemonQ))continue;
-  const availableMl=restMl-lemonQ*500;
-  let coffeeQ=c.extended?Math.floor(n*[.5,.75,1][i%3]):Math.round(n*[.35,.6,.9][i%3]);
-  if(!c.extended)while(coffeeQ>0&&(availableMl-coffeeQ*200)%500!==0)coffeeQ--;
-  const space=availableMl-coffeeQ*200;
-  const teaMl=(c.extended?[250,350,450,500]:[150,250,350,450])[Math.floor(i/3)%4];
-  const juiceQ=Math.max(1,Math.round((space-teaMl*n)/1000));
-  const teaQ=Math.floor((space-1000*juiceQ)/500);
-  if(teaQ<(c.extended?1:0)||teaQ*500>500*n||juiceQ*1000>650*n)continue;
-  if(!c.extended&&teaQ*500+1000*juiceQ!==space)continue;
+ const lemonMl=dry?(high?250:300):c.extended?150:125;
+ const lemonQ=Math.floor(Math.min(lemonLimit(c)*300,n*lemonMl)/500);
+ const units=Math.floor(restMl/500)-lemonQ;
+ const teaQ=Math.min(units,Math.floor(n/2));
+ const juiceQ=Math.min(units-teaQ,Math.floor(n*650/500));
+ const waterQ=units-teaQ-juiceQ;
+ // Pour shared tea in 1 L pots. Only use a half pot for the odd remainder.
+ // For the high-fill profile replace water with tea only if the coefficient needs it.
+ const gap=n*c.target.barFill-count-.5*tastings-lemonQ*500/300-teaQ*2-juiceQ*2.5-waterQ;
+ const extra=Math.max(0,Math.min(waterQ,Math.ceil(gap-1e-8)));
+ const teaUnits=teaQ+extra;
+ for(let i=0;i<12;i++){
   const lines=[],add=(it,q)=>{if(q>0&&it)lines.push(pack(it,q,rest));};
   const byName=(pool,it)=>pool.find(x=>x.n===it.n);
   if(tastings){
@@ -142,19 +145,27 @@ function fullService(c,available,reference){
    add(lemon[0],Math.ceil(large/2));add(other,Math.floor(large/2));
    add(byName(small,other),lemonQ%2);
   }
-  add(juice[0],Math.ceil(juiceQ/2));if(juice.length>1)add(juice[1+i%(juice.length-1)],Math.floor(juiceQ/2));
-  const potCount=i<12?teaQ%2:i<24?teaQ-2*Math.floor(teaQ/4):teaQ;
-  const big=(teaQ-potCount)/2;
-  add(tea[0],Math.ceil(big/2));add(tea[1],Math.floor(big/2));
-  add(pots[0],Math.ceil(potCount/2));add(pots[1],Math.floor(potCount/2));
-  add(coffee[i%coffee.length],Math.ceil(coffeeQ/2));add(coffee[(i+1)%coffee.length],Math.floor(coffeeQ/2));
+  const jugs=Math.floor(juiceQ/2),kinds=Math.min(juice.length,jugs,jugs*1000>n*450?3:2);
+  for(let j=0;j<kinds;j++){
+   const it=j===0?juice[0]:juice[1+(i+j-1)%(juice.length-1)];
+   add(it,Math.floor(jugs/kinds)+Number(j<jugs%kinds));
+  }
+  add(halves[i%halves.length],juiceQ%2);
+  add(water[0],waterQ-extra);
+  const big=Math.floor(teaUnits/2);
+  add(tea[0],Math.ceil(big/2));add(tea[1+i%(tea.length-1)],Math.floor(big/2));
+  add(pots[i%pots.length],teaUnits%2);
+  // Rotate the secondary pitcher within comparable service sizes.
+  // Rich grilled dishes favour tart berry drinks. No volume or price adjustment.
+  const pairing=has(c,'grill')?'bar-mors-br-':has(c,'light')?'bar-lemon-ch-':has(c,'bake')?'bar-mors-mal-':'';
+  const pairingPenalty=pairing&&!lines.some(l=>l.it.id.startsWith(pairing))?6:0;
   const soft=fold(lines),info=drinkAmounts(c,lines);
   if(info.over||info.total<restMl+50*tastings-499)continue;
   for(const pair of pairs){
    const chosen=pair.map(([it,q])=>pack(it,q,rest)),b=fold(chosen);
    const e=soft.e+b.e,p=soft.p+b.p,k=soft.k+b.k;
    if(e+1e-8<n*c.target.barFill)continue;
-   const flat=8*potCount/n+Math.abs(coffeeQ/n-.55)*23+Math.abs(juiceQ*1000/n-300)*.045+
+   const flat=pairingPenalty+lines.reduce((s,l)=>s+(4-preference(l.it))*l.q/n,0)*5+
      (pair.length===1&&count>=3?13:0)+pair.reduce((s,[it,q])=>s+(4-preference(it))*q/count*12,0)+
      Math.max(0,e/n-c.target.barFill)*2;
    const key=[Math.round(p/n/6),Math.round(k/n/4),pair.length,i%3].join('/');
@@ -170,12 +181,13 @@ function compactDrinks(c,items){
  const {n,rest,barMode:mode}=c,plans=[];
  const find=(group,size)=>items.filter(x=>x.c==='bar'&&x.id.startsWith('bar-'+group)&&x.ml===size).sort((a,b)=>preference(b)-preference(a));
  const jug=find('mors',1000),half=find('mors',500),cup=find('mors',200),pot=find('tea',1000),small=find('tea',500),water=find('water',500);
+ const lemon=find('lemon',500),lemonGlass=find('lemon',300);
  const strong=mode==='alcohol',dry=mode==='dry',wine=items.filter(x=>x.c==='bar'&&/^(Вино|Игристое)/.test(x.n)&&x.ml===750).sort((a,b)=>preference(b)-preference(a));
  const wineMin=strong?181:75,wineMax=strong?300:180;
  const glasses=dry?0:Math.ceil(wineMin*n/150);
  if(glasses*150>wineMax*n||!jug.length||!half.length||!cup.length||!small.length||!water.length)return plans;
  for(const jugs of new Set([0,1,...[.2,.3,.4,.5,.6,.65].map(k=>Math.floor(n*k*2))])){
-  for(const cups of (n<5?[0,1,2]:[0]))for(const waters of new Set([0,1,Math.round(.3*n),Math.round(.5*n)])){
+  for(const cups of (n<10?[0,1,2]:[0]))for(const waters of new Set([0,1,Math.round(.3*n),Math.round(.5*n)]))for(const cold of (dry&&c.target.barFill>5?[0,...new Set([Math.floor(.3*n),Math.floor(.5*n),Math.floor(.6*n)]),...(n<5?[-1]:[])]:[0])){
    const juice=jugs*500+cups*200;
    if(juice>650*n||waters>n)continue;
    const lines=[],add=(it,q)=>{if(it&&q>0)lines.push(pack(it,q,rest));};
@@ -184,13 +196,23 @@ function compactDrinks(c,items){
    if(poured!==glasses*150)continue;
    const big=Math.floor(jugs/2);
    add(jug[0],Math.ceil(big/2));add(jug[1],Math.floor(big/2));add(half[0],jugs%2);add(cup[0],cups);add(water[0],waters);
+   if(cold<0)add(lemonGlass[0],1);
+   else if(cold){
+    const large=find('lemon',1000),whole=Math.floor(cold/2);
+    if(cold===2){add(lemon[0],1);add(lemon[1],1);}
+    else{
+     add(large[0],Math.ceil(whole/2));add(large[1],Math.floor(whole/2));
+     add(lemon[1],cold%2);
+    }
+   }
    const minSoft=dry?450:220;
    const pots=Math.max(0,Math.ceil((minSoft*n-juice-waters*500)/500),Math.ceil((c.target.barFill*n-fold(lines).e-1e-7)/portionFactor(small[0])));
    if(pots>n)continue;
-   add(pot[0],Math.floor(pots/2));add(small[0],pots%2);
+   const teaPots=Math.floor(pots/2);
+   add(pot[0],Math.ceil(teaPots/2));add(pot[1],Math.floor(teaPots/2));add(small[0],pots%2);
    const b=fold(lines),amount=drinkAmounts(c,lines);
    if(amount.over||amount.total-poured<minSoft*n||lines.length<2||b.e<c.target.barFill*n-1e-7)continue;
-   plans.push({...b,lines,flat:65+Math.abs(juice/n-350)*.08+Math.abs(amount.total/n-720)*.05+(pots?0:12)});
+   plans.push({...b,lines,flat:65+Math.abs(pots*500/n-250)*.12+Math.abs(juice/n-350)*.08+Math.abs(amount.total/n-720)*.05+(pots?0:12)});
   }
  }
  return plans;
@@ -199,17 +221,24 @@ function bars(c,available){
  const n=c.n, dry=c.barMode==='dry', strong=c.barMode==='alcohol',rand=sequence(n+507);
  const ids=[...available.values()].filter(x=>x.c==='bar'),pool=(prefix,ml)=>ids.filter(x=>x.id.startsWith('bar-'+prefix)&&(!ml||x.ml===ml));
  const wine=ids.filter(x=>/^(Вино|Игристое)/.test(x.n)&&x.ml===750), glass=ids.filter(x=>/^(Вино|Игристое)/.test(x.n)&&x.ml===150);
- const sets=pool('nal-set'),shots=pool('nal-melon'),water=pool('water'),coffee=pool('coffee');
+ const sets=pool('nal-set'),shots=pool('nal-melon'),water=pool('water');
  const juice=pool('mors',n>=5?1000:200),tea=pool('tea',n>=5?1000:500),pitchers=pool('lemon',1000),half=pool('lemon',500),fresh=pool('lemon',300);
  const pick=a=>a[Math.floor(rand()*a.length)],bins=new Map();
  const preferred=pool=>pool.reduce((best,it)=>!best||preference(it)>preference(best)?it:best,null);
- const highDry=dry&&c.target.barFill>5,smallTea=pool('tea',500),smallCoffee=pool('coffee',200);
+ const highDry=dry&&c.target.barFill>5,smallTea=pool('tea',500);
  for(let i=0;i<(highDry?8000:6500);i++){
   const lines=[];let ml=0,alc=0,liquor=0;
   function add(it,q){
    if(!it||q<1)return;
    if(/^bar-mors-/.test(it.id)&&q>1&&it.ml*q>300*n){
     const other=juice.find(x=>x.id!==it.id);
+    if(other){
+     const part=Math.floor(q/2);
+     lines.push(pack(other,part,c.rest));ml+=other.ml*part;q-=part;
+    }
+   }
+   if(it.id.startsWith('bar-tea-')&&it.ml===1000&&q>1){
+    const other=tea.find(x=>x.id!==it.id&&x.ml===1000);
     if(other){
      const part=Math.floor(q/2);
      lines.push(pack(other,part,c.rest));ml+=other.ml*part;q-=part;
@@ -254,10 +283,8 @@ function bars(c,available){
   if(i>=6500){
    // At high fill, compute the remaining tea servings from the coefficient
    // deficit. Use half-litre pots for the remainder, never a budget target.
-   const cup=pick(smallCoffee);
    portion(juice,pick([480,520,560,600,640]));
    lemonade(pick([0,.35,.5,.7,.85,1]));
-   add(cup,Math.ceil(n*pick([.4,.5,.65,.75])));
    const pot=pick(smallTea),need=c.target.barFill*n-fold(lines).e;
    if(pot&&need>0){
     const count=Math.ceil((need-1e-8)/portionFactor(pot));
@@ -268,7 +295,6 @@ function bars(c,available){
    }
   }else if(i>=4800){
    lemonade(pick([0,.5,.75,1]));
-   if(rand()<.55)add(pick(coffee),Math.ceil(n*pick([.33,.5,.75])));
    const space=Math.min(650,(1250*n-ml)/n);
    if(space>0){
     const juicePart=pick([0,.5,.75,1,1]);
@@ -279,19 +305,24 @@ function bars(c,available){
    portion(tea,pick([0,0,170,250,340,400]));
    if(rand()<.54)portion(water,pick([150,250,500]));
    if(rand()<.68)lemonade(pick([.5,.75,1]));
-   if(rand()<.46)add(pick(coffee),Math.ceil(n*pick([.33,.5,.75])));
   }
   if(ml>1250*n||ml-softStart<(dry?450:220)*n||lines.length<2)continue;
+  // Use the same one shared half-litre pot per person upper bound
+  // as the compact service, including the coefficient fallback.
+  const teaMl=lines.reduce((v,l)=>v+(l.it.id.startsWith('bar-tea-')?l.q*l.it.ml:0),0);
+  if(teaMl>500*n)continue;
+  // Small glasses are for a remainder. Larger groups have confirmed pitchers.
+  if(n<5&&lines.filter(l=>l.it.id.startsWith('bar-mors-')&&l.it.ml===200).reduce((sum,l)=>sum+l.q,0)>2)continue;
   const portions=drinkAmounts(c,lines);
   if(portions.over)continue;
   const b=fold(lines),vol=ml/n,fill=b.e/n;
-  // Prioritise variety: shared cold drinks, tea or coffee, plus wine
+  // Prioritise variety: shared cold drinks and tea, plus wine
   // according to the selected mode. No price target is used here.
-  const penalty=(portions.lemonade===0?15:0)+lines.reduce((t,l)=>t+Math.max(0,4-preference(l.it))*2.5,0)+Math.abs(vol-(c.target.barFill>5?1150:dry?900:825))*.18+
+  const penalty=Math.max(0,teaMl/n-250)*.15+(portions.lemonade===0?15:0)+lines.reduce((t,l)=>t+Math.max(0,4-preference(l.it))*2.5,0)+Math.abs(vol-(c.target.barFill>5?1150:dry?900:825))*.18+
     Math.max(0,fill-c.target.barFill)*3+Math.max(0,c.target.barFill-fill)*40000+
     Math.abs(alc/n-(dry?0:strong?235:150))*.45+Math.abs(liquor/n-(dry?0:strong?35:18))*.6+
     Math.abs(portions.lemonade/n-(dry?235:130))*.1+
-    Math.abs(portions.juice/n-220)*.055+Math.abs(portions.coffee/n-(dry?.5:.3))*36+
+    Math.abs(portions.juice/n-220)*.055+
     (lines.some(l=>l.it.id.startsWith('bar-tea'))?0:dry?18:6);
   const key=Math.round(b.p/n/10),old=bins.get(key);
   if(!old||penalty+b.k/n*.06<old.flat+old.k/n*.06)bins.set(key,{...b,lines,flat:penalty});
@@ -570,6 +601,7 @@ function kitchenPlans(c,items){
   const violation=missing/n*6+style*10+diversity+Math.max(0,target.kitchenFill-fill)+Math.max(0,740-weight,weight-800)*.01;
   flat+=Math.max(0,fill-target.kitchenFill)*9;
   const key=Math.round(p/n/12)*1000+Math.round((k-target.total*p)/n/14);
+  for(const x of used)flat+=Math.max(0,.05-q[x.index]/n)*1800;
   const rank=(violation>1e-8?1e6:0)+violation*1e4+flat+.12*k/n;
   if(!bins.has(key)||rank<bins.get(key).rank){
    const lines=used.map(x=>pack(x.it,q[x.index],c.rest));if(includeSweet)lines.push(dessertLine);
@@ -665,14 +697,40 @@ function scaledPlans(c,available){
  }
  return out;
 }
+// Use several flavours of the same confirmed portion size if one would
+// dominate the table. Preserve volume, serving count, price and cost limit.
+function rotatePitchers(c,bar,items){
+ if(c.n<6)return bar;
+ const juice=bar.lines.filter(l=>l.it.id.startsWith('bar-mors-'));
+ if(!juice.length)return bar;
+ const byName=new Map();
+ for(const {it,q} of juice)byName.set(it.n,(byName.get(it.n)||0)+it.ml*q);
+ if(Math.max(...byName.values())<=300*c.n)return bar;
+ const next=bar.lines.filter(l=>!l.it.id.startsWith('bar-mors-'));
+ const volume=new Map();
+ for(const size of [1000,500,200]){
+  const units=juice.filter(l=>l.it.ml===size);
+  if(!units.length)continue;
+  const source=units[0].it,group=items.filter(x=>x.id.startsWith('bar-mors-')&&x.ml===size&&x.p===source.p&&portionFactor(x)===portionFactor(source));
+  if(!group.length||units.some(l=>l.it.p!==source.p))return bar;
+  const counts=new Map();
+  for(let i=units.reduce((s,l)=>s+l.q,0);i>0;i--){
+   const best=group.reduce((a,b)=>((volume.get(a.n)||0)-(volume.get(b.n)||0)||preference(b)-preference(a))<=0?a:b);
+   volume.set(best.n,(volume.get(best.n)||0)+size);
+   counts.set(best,(counts.get(best)||0)+1);
+  }
+  for(const [it,q] of counts)next.push(pack(it,q,c.rest));
+ }
+ const f=fold(next);
+ if(f.p!==bar.p||Math.abs(f.e-bar.e)>1e-7||Math.max(...volume.values())>=Math.max(...byName.values()))return bar;
+ return {...f,lines:next,flat:bar.flat};
+}
 function solve(c){
  if(!c.n||!validBudget(c))return {error:'Укажите число гостей от 1 до 500 и корректный диапазон: от ≤ до.'};
- const available=MENU.filter(x=>x.ab&&!x.manualOnly&&x.id!=='bar-home-w-750'&&
+ const available=MENU.filter(x=>x.ab&&!x.manualOnly&&!coffeeItem(x)&&x.id!=='bar-home-w-750'&&
   (!x.rest||x.rest.includes(c.rest))&&confirmed(x,c.rest));
  if(!c.accents.length||c.rest==='Корпоратив'&&c.n>=4)available.push(...eligibleDesserts(c));
- const compact=c.extended?null:bars(c,new Map(available.map(x=>[x.id,x])));
- const full=fullService(c,available,compact?.[0]);
- if(compact?.[0])full.push(compact[0]);
+ const full=fullService(c,available);
  const foods=c.accents.length?kitchenPlans(c,available):balancedPlans(c,available);
  foods.push(...scaledPlans(c,available));
  if(!foods.length)return {error:'Для подбора не хватает подтверждённых позиций. Добавьте их вручную.'};
@@ -681,6 +739,14 @@ function solve(c){
  // independent of the requested check, including on a high-budget draft.
  // A premium food candidate must compete against equally feasible
  // menu combinations containing the best-selling dishes.
+ if(n>=8&&c.accents.length)for(const food of foods){
+  const distinct=g=>food.lines.filter(l=>l.it.c===g).length;
+  if(distinct('app')<2)food.flat+=90;
+  if(distinct('hot')<2)food.flat+=70;
+  for(const line of food.lines)food.flat+=Math.max(0,.05-line.q/n)*2200;
+  const side=food.lines.filter(l=>l.it.c==='side'||l.it.id==='12737').reduce((v,l)=>v+l.w,0);
+  food.flat+=Math.max(0,side/n-90)*1.5;
+ }
  for(const food of foods)if(!c.accents.length&&n>=8){
   for(const cat of ['app','bake','sal']){
    const choices=food.lines.filter(l=>l.it.c===cat);
@@ -689,7 +755,14 @@ function solve(c){
   }
  }
  const fullFits=full.length&&foods.some(f=>f.violation<=1e-8&&full.some(b=>f.p+b.p<=bound.hi*n+1e-7&&f.k+b.k<=(f.p+b.p)*target.total+1e-7));
- const options=fullFits?full:(compact??bars(c,new Map(available.map(x=>[x.id,x])))).concat(compactDrinks(c,available),full);
+ const candidates=fullFits?full:bars(c,new Map(available.map(x=>[x.id,x]))).concat(compactDrinks(c,available),full);
+ const options=[];
+ for(const bar of candidates){
+  const rotated=rotatePitchers(c,bar,available);
+  if(rotated!==bar&&rotated.k>bar.k)options.push({...bar,flat:bar.flat+100});
+  options.push(rotated);
+ }
+ for(const bar of options)bar.largest=Math.max(...bar.lines.map(l=>l.p));
  if(!options.length)return {error:'Не хватает подтверждённых напитков. Добавьте их вручную.'};
  let best=null;
  for(const food of foods){
@@ -701,7 +774,7 @@ function solve(c){
    const problems=food.violation+Math.max(0,target.barFill-bar.e/n)+excess/100;
    const tier=problems>1e-8?2:extra>1e-8?1:0;
    if(best&&tier>best.tier)continue;
-   const score=problems*1e5+extra*(tier===2?.05:5)+food.flat+bar.flat+
+   const score=problems*1e5+extra*(tier===2?.05:5)+food.flat+bar.flat+Math.max(0,bar.largest/total-.23)*1500+
     (corp?Math.abs(check-4000)*.32:check*.015)+.07*(food.k+bar.k)/n;
    if(!best||tier<best.tier||score<best.score)best={food,bar,total,tier,score};
   }
@@ -744,7 +817,7 @@ function canSend(c,r){
  if(tableIssues(c,f.lines).length)return false;
  if(!r.modified&&f.lines.some(l=>l.it.c==='dess'&&(!eligibleDesserts(c).some(it=>it.id===l.it.id)||l.q!==Math.ceil(c.n/2))))return false;
  if(!r.modified&&c.accents.length&&f.lines.some(l=>l.it.c==='dess'&&(c.rest!=='Корпоратив'||f.e-l.e>=c.target.kitchenFill*c.n)))return false;
- if(!r.modified&&(drinkAmounts(c,b.lines).over||f.lines.some(l=>l.q>foodLimit(l.it,c.n))))return false;
+ if(!r.modified&&(b.lines.some(l=>coffeeItem(l.it))||drinkAmounts(c,b.lines).over||f.lines.some(l=>l.q>foodLimit(l.it,c.n))))return false;
  if([...f.lines,...b.lines].some(l=>!confirmed(l.it,c.rest)||!Number.isInteger(l.q)||l.q<1||l.q>5000))return false;
  if(c.barMode==='dry'&&b.lines.some(l=>alcoholItem(l.it)))return false;
  if(f.w<740*c.n||f.w>800*c.n||t.outside>1e-10||t.variety)return false;
@@ -754,7 +827,7 @@ function canSend(c,r){
 function advice(c,r){
  if(r.error||canSend(c,r))return '';
  const check=(next,result)=>{
-  if(!canSend(next,result))return false;
+  if(result?.bar?.lines.some(l=>coffeeItem(l.it))||!canSend(next,result))return false;
   if(proven.size>=32)proven.delete(proven.keys().next().value);
   proven.set(fitsConfigKey(next),{...result,priceFallback:false,limits:limits(result,next)});
   return true;
@@ -832,7 +905,7 @@ function show(c,r,tip=''){
  $('status').textContent=ready?'Готово: смету можно отправить гостю.':'Черновик: отправка гостю заблокирована до прохождения всех условий.';
  const costText=(k,p,miss)=>miss?'от '+rub(k,2)+' (неполная)':rub(k,2)+' · '+ratio(k,p);
  const tableNote=c.accents.length?'':'<p class="legend"><strong>Состав стола.</strong> '+(eligibleDesserts(c).length?'Десерт выбирается по спросу и себестоимости.':'Нет подтверждённого популярного десерта в пределах целевой себестоимости. Десерт не включён.')+' Мангал и остальное горячее считаются раздельно.</p>';
- const serviceLabel='<p class="legend">Напитки с учётом чая и кофе — '+nf(drinkAmounts(c,b.lines).total/c.n,1)+' мл на гостя.</p>';
+ const serviceLabel='<p class="legend">Напитки на столе — '+nf(drinkAmounts(c,b.lines).total/c.n,1)+' мл на гостя.</p>';
  const detail=serviceLabel+tableNote+'<div class="cost-panel"><strong>Расчётная себестоимость</strong><strong>'+costText(f.k+b.k,r.total,missing)+'</strong><span>Кухня</span><strong>'+costText(f.k,f.p,f.missing)+'</strong><span>Бар</span><strong>'+costText(b.k,b.p,b.missing)+'</strong><p class="legend">Кухня: техкарты и данные Mozg; бар: зимний файл и Mozg. Для корпоратива берётся максимальная подтверждённая с/с по четырём ресторанам. Целевой предел сырья: '+nf(c.target.total*100,1)+'%. Себестоимость не входит в гостевую смету.</p></div>';
  $('summary').innerHTML='<div class="metrics">'+stats.map(([v,k])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('')+'</div><p class="legend">Кухня '+rub(f.p)+' · Бар '+rub(b.p)+'</p>'+deficitPanel(c,f,b)+(title.shares.length?'<p class="legend">Акценты: <strong>'+nf(title.share*100,1)+'%</strong> веса еды. '+title.shares.map(o=>ACCENT_LABEL[o.key]+' '+nf(o.r*100,1)+'%').join(' · ')+'</p>':'')+detail+(ready?'<p class="message good">Подборка в допустимых пределах с сохранением целевой с/с и наполняемости.</p>':'');
  $('order').innerHTML=sectionRows([...f.lines,...b.lines],true);
