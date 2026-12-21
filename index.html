@@ -21,8 +21,9 @@
 <div class="field budget-block"><span>Бюджет на гостя, ₽</span><div class="budget-range"><label><span>От</span><input id="low" aria-label="Бюджет на гостя от, ₽" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0"></label><label><span>До</span><input id="high" aria-label="Бюджет на гостя до, ₽" type="number" inputmode="numeric" min="1" max="100000" step="1" value="2000"></label></div><div class="dual-slider" id="budgetTrack"><div class="range-rail"><div class="range-fill" id="budgetFill"></div></div><input id="lowSlider" type="range" min="0" max="10000" step="1" value="0" aria-label="Нижняя граница бюджета"><input id="highSlider" type="range" min="0" max="10000" step="1" value="2000" aria-label="Верхняя граница бюджета"></div><div class="range-labels"><span>0 ₽</span><span id="budgetMaxLabel">10 000 ₽</span></div><p class="legend">Допуск −1% / +5% от границ. С/с и наполняемость важнее точной суммы.</p></div>
 <label class="field"><span>Пожелание по бару</span><select id="barMode"><option value="balanced">Сбалансированный</option><option value="alcohol">Алкоголь</option><option value="dry">Без алкоголя</option></select></label>
 </div>
-<fieldset class="accent-set"><legend>Акценты кухни</legend><p class="legend">Акценты вместе составят 50–70% веса еды, без напитков. «Сбалансированно» сбрасывает выбор.</p><div class="accent-buttons" id="accents"><button type="button" data-accent="balance" aria-pressed="true">Сбалансированно</button><button type="button" data-accent="light" aria-pressed="false">Лёгкое</button><button type="button" data-accent="grill" aria-pressed="false">Мангал</button><button type="button" data-accent="bake" aria-pressed="false">Выпечка</button></div></fieldset>
-<div id="fitNotice" class="message bad" role="status" hidden></div>
+<label style="display:flex;align-items:flex-start;gap:9px;margin:12px 0;cursor:pointer"><input type="checkbox" id="extended" style="flex:none;width:18px;height:18px;min-height:0;margin:2px 0"><span>Расширенная подача напитков <span class="legend" style="display:block">От 8 гостей, до 1,25 л на человека с учётом чая и кофе. В алкогольном режиме до 300 мл вина и 50 мл настоек. Включайте по согласованию с гостем.</span></span></label>
+<fieldset class="accent-set"><legend>Акценты кухни</legend><p class="legend">Акценты вместе составят 50–70% веса еды, без напитков. «Сбалансированно» — закуски, салаты, горячее, мангал, выпечка и подходящий по себестоимости десерт. Приоритет у популярных блюд с высокой маржой на порцию.</p><div class="accent-buttons" id="accents"><button type="button" data-accent="balance" aria-pressed="true">Сбалансированно</button><button type="button" data-accent="light" aria-pressed="false">Лёгкое</button><button type="button" data-accent="grill" aria-pressed="false">Мангал</button><button type="button" data-accent="bake" aria-pressed="false">Выпечка</button></div></fieldset>
+<p id="portionWarning" class="legend" role="status" hidden></p><div id="fitNotice" class="message bad" role="status" hidden></div>
 <div class="actions"><button class="primary" id="build">Подобрать банкет</button><p id="status" class="legend" role="status" aria-live="polite"></p></div></section>
 <div class="grid staff-grid">
 <section class="box"><h2 class="staff-title">Меню банкета</h2><div class="actions"><button type="button" class="primary" id="addToggle" aria-expanded="false">+ Добавить позицию</button><button type="button" id="emptyStart">Собрать вручную с нуля</button></div><div class="manual-panel" id="manualPanel" hidden><h3>Добавить позицию</h3><div class="accent-buttons"><button type="button" id="modeCatalog" aria-pressed="true">Из меню</button><button type="button" id="modeCustom" aria-pressed="false">Своя позиция</button></div><div id="catalogFields"><label class="field"><span>Найти блюдо или напиток</span><input id="addSearch" type="search" placeholder="Название или категория"></label><label class="field"><span>Позиция</span><select id="addPick"></select></label><p class="legend" id="addInfo"></p><label class="field" id="catalogCoefField" hidden><span>Коэффициент одной порции (нет в справочнике)</span><input id="catalogCoef" type="number" min="0.01" max="1000" step="any" inputmode="decimal"></label><label class="field" id="catalogWeightField" hidden><span id="catalogSizeLabel">Подтверждённый выход, г</span><input id="catalogWeight" type="number" min="1" max="100000" step="any"></label><label class="field" id="catalogCostField" hidden><span>Себестоимость, ₽ (нет подтверждённой)</span><input id="catalogCost" type="number" min="0.01" max="1000000" step="0.01" placeholder="Уточнить у производства"></label><label class="field" id="catalogPriceField" hidden><span>Актуальная цена, ₽ (в PDF не указана)</span><input id="catalogPrice" type="number" min="0.01" max="1000000" step="0.01"></label></div><div id="customFields" hidden><label class="field"><span>Название</span><input id="customName" maxlength="120" placeholder="Название блюда"></label><div class="fields"><label class="field"><span>Категория</span><select id="customCategory"></select></label><label class="field"><span id="customSizeLabel">Выход порции, г</span><input id="customSize" type="number" min="1" max="100000" step="any" inputmode="decimal"></label><label class="field"><span>Цена порции, ₽</span><input id="customPrice" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal"></label><label class="field"><span>Коэффициент одной порции</span><input id="customCoef" type="number" min="0.01" max="1000" step="any" inputmode="decimal"></label><label class="field"><span>Себестоимость порции, ₽ (если известна)</span><input id="customCost" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal"></label></div><p class="legend">Для блюда из меню коэффициент берётся автоматически. Для своей позиции укажите фактический коэффициент; 1 — одна обычная порция. Для напитка учитывайте объём относительно базовой порции. Если себестоимость неизвестна, итог будет неполным.</p></div><div class="fields"><label class="field"><span>Количество порций</span><input id="addQty" type="number" min="1" max="5000" step="1" value="1" inputmode="numeric"></label></div><div class="actions"><button id="addApply" class="primary" type="button">Добавить в смету</button><button type="button" id="addCancel">Закрыть</button></div><p id="addStatus" class="legend" role="status" aria-live="polite"></p></div><div id="order"></div></section>
@@ -46,62 +47,265 @@ function sequence(seed){
  let value=seed>>>0;
  return ()=>{value=(Math.imul(value,1664525)+1013904223)>>>0;return value/4294967296;};
 }
+// Aggregate a flavour across packaging sizes. A pitcher of lemonade represents
+// its full volume, not a single glass. Cocktails use their catalogued serving.
+const lemonLimit=c=>c.barMode==='dry'?c.n:Math.ceil(c.n*3/5);
+const foodLimit=(it,n)=>Math.min(it.c==='sal'?saladCap(n):Infinity,Math.ceil(n*(it.id==='12737'?.5:.6)),n>=8&&positive(it.w)?Math.max(1,Math.floor(n*220/it.w)):Infinity);
+const flavourName=name=>name.toLowerCase().replaceAll('ё','е').replace(/\s*\d+(?:[.,]\d+)?\s*(?:мл|л)\s*$/u,'').replace(/[«»"“”()]/g,'').replace(/\s+/g,' ').trim();
+function drinkAmounts(c,lines){
+ let lemonade=0,total=0,juice=0,coffee=0;
+ const flavours=new Map();
+ for(const {it,q} of lines){
+  const ml=it.ml*q;total+=ml;
+  if(/^Морс/i.test(it.n))juice+=ml;
+  if(/^bar-coffee-/.test(it.id))coffee+=q;
+  const isLemon=/^Лимонад/i.test(it.n);
+  if(!isLemon&&!/^Коктейль/i.test(it.n))continue;
+  if(isLemon)lemonade+=ml;
+  const key=flavourName(it.n),servings=isLemon?ml/300:q;
+  flavours.set(key,(flavours.get(key)||0)+servings);
+ }
+ const excess=[...flavours].filter(([,count])=>count>c.n+1e-8);
+ const over=lemonade>lemonLimit(c)*300||excess.length>0||total>c.n*1250||juice>c.n*650||coffee>c.n;
+ return {lemonade,excess,total,juice,coffee,over};
+}
+function volumeNote(c,r){
+ const d=drinkAmounts(c,r.bar.lines),notes=[];
+ if(d.lemonade>lemonLimit(c)*300)notes.push('Лимонад суммарно '+nf(d.lemonade/1000,2)+' л, ориентир до '+nf(lemonLimit(c)*.3,2)+' л ('+lemonLimit(c)+' стак. по 300 мл).');
+ for(const [name,count] of d.excess)notes.push(name+' — '+nf(count,2)+' порц., ориентир до '+c.n+'.');
+ if(d.total>1250*c.n)notes.push('Напитков больше 1,25 л на гостя.');
+ if(d.juice>650*c.n)notes.push('Морса больше 650 мл на гостя.');
+ if(d.coffee>c.n)notes.push('Больше одной порции кофе на гостя.');
+ const groups=new Map();
+ for(const {it,q} of r.food.lines){
+  const name=flavourName(it.n);groups.set(name,(groups.get(name)||0)+q);
+  if(groups.get(name)>foodLimit(it,c.n))notes.push('Проверьте количество блюда «'+it.n+'».');
+ }
+ return notes.length?'Ручной выбор. '+notes.join(' '):'';
+}
+// For a full banquet the volumes and the number of alcoholic servings are
+// determined by party size and service mode only. Rotate wines, tea, coffee
+// and pitchers within that envelope, retaining the price/margin frontier.
+function fullService(c,available,reference){
+ const {n,barMode:mode,rest}=c;
+ if(n<8)return [];
+ const dry=mode==='dry',strong=mode==='alcohol';
+ const items=available.filter(x=>x.c==='bar');
+ const family=(prefix,ml)=>items.filter(x=>x.id.startsWith('bar-'+prefix)&&x.ml===ml).sort((a,b)=>preference(b)-preference(a));
+ const wine=items.filter(x=>/^(Вино|Игристое)/.test(x.n)&&x.ml===750).sort((a,b)=>preference(b)-preference(a));
+ const juice=family('mors',1000),tea=family('tea',1000),pots=family('tea',500),coffee=family('coffee',200);
+ const lemon=family('lemon',1000),small=family('lemon',500),sets=family('nal-set',500),shots=family('nal-melon',50);
+ if(!c.extended&&!reference)return [];
+ const ml=prefix=>reference.lines.reduce((v,l)=>v+(prefix.test(l.it.n)?l.q*l.it.ml:0),0);
+ const count=c.extended?(dry?0:Math.floor(n*(strong?300:180)/750)):ml(/^(Вино|Игристое)/)/750;
+ const tastings=c.extended?(dry?0:Math.floor(n*(strong?50:25)/50)):ml(/^(Сет|Настойка)/)/50;
+ if(!Number.isInteger(count)||!Number.isInteger(tastings))return [];
+ const restMl=(c.extended?(dry||strong?1250:1200)*n:ml(/^/))-750*count-50*tastings;
+ const pairs=[];
+ if(!dry&&(!wine.length||sets.length<2||!shots.length)||[juice,coffee,tea,pots,lemon,small].some(g=>g.length<2))return [];
+ if(dry)pairs.push([]);
+ else for(let a=0;a<wine.length;a++){
+  pairs.push([[wine[a],count]]);
+  for(let b=a+1;b<wine.length;b++){
+   for(const portion of new Set([Math.floor(count/2),Math.max(1,Math.round(count*.25)),count-Math.max(1,Math.round(count*.25))])){
+    if(portion>0&&portion<count)pairs.push([[wine[a],portion],[wine[b],count-portion]]);
+   }
+  }
+ }
+ const bins=new Map();
+ for(let i=0;i<36;i++){
+  // Three usual non-alcoholic courses: shared cold drinks, a tea service
+  // (either 1 L pots or 0.5 L for two) and individual coffee.
+  const lemonQ=c.extended?Math.floor(Math.min(lemonLimit(c)*300,n*(dry?300:150))/500):ml(/^Лимонад/)/500;
+  if(lemonQ&&lemonQ<2||!Number.isInteger(lemonQ))continue;
+  const availableMl=restMl-lemonQ*500;
+  let coffeeQ=c.extended?Math.floor(n*[.5,.75,1][i%3]):Math.round(n*[.35,.6,.9][i%3]);
+  if(!c.extended)while(coffeeQ>0&&(availableMl-coffeeQ*200)%500!==0)coffeeQ--;
+  const space=availableMl-coffeeQ*200;
+  const teaMl=(c.extended?[250,350,450,500]:[150,250,350,450])[Math.floor(i/3)%4];
+  const juiceQ=Math.max(1,Math.round((space-teaMl*n)/1000));
+  const teaQ=Math.floor((space-1000*juiceQ)/500);
+  if(teaQ<(c.extended?1:0)||teaQ*500>500*n||juiceQ*1000>650*n)continue;
+  if(!c.extended&&teaQ*500+1000*juiceQ!==space)continue;
+  const lines=[],add=(it,q)=>{if(q>0&&it)lines.push(pack(it,q,rest));};
+  const byName=(pool,it)=>pool.find(x=>x.n===it.n);
+  if(tastings){
+   if(tastings>=10){
+    const q=Math.floor(tastings/10);
+    add(sets[i%sets.length],Math.ceil(q/2));add(sets[(i+1)%sets.length],Math.floor(q/2));
+   }
+   add(shots[0],tastings%10);
+  }
+  const large=Math.floor(lemonQ/2),other=lemon[1+i%(lemon.length-1)];
+  if(!lemonQ){/* Original service had no lemonade. */}else if(large<2){add(small[0],1);add(small[1],lemonQ-1);}
+  else{
+   add(lemon[0],Math.ceil(large/2));add(other,Math.floor(large/2));
+   add(byName(small,other),lemonQ%2);
+  }
+  add(juice[0],Math.ceil(juiceQ/2));if(juice.length>1)add(juice[1+i%(juice.length-1)],Math.floor(juiceQ/2));
+  const potCount=i<12?teaQ%2:i<24?teaQ-2*Math.floor(teaQ/4):teaQ;
+  const big=(teaQ-potCount)/2;
+  add(tea[0],Math.ceil(big/2));add(tea[1],Math.floor(big/2));
+  add(pots[0],Math.ceil(potCount/2));add(pots[1],Math.floor(potCount/2));
+  add(coffee[i%coffee.length],Math.ceil(coffeeQ/2));add(coffee[(i+1)%coffee.length],Math.floor(coffeeQ/2));
+  const soft=fold(lines),info=drinkAmounts(c,lines);
+  if(info.over||info.total<restMl+50*tastings-499)continue;
+  for(const pair of pairs){
+   const chosen=pair.map(([it,q])=>pack(it,q,rest)),b=fold(chosen);
+   const e=soft.e+b.e,p=soft.p+b.p,k=soft.k+b.k;
+   if(e+1e-8<n*c.target.barFill)continue;
+   const flat=8*potCount/n+Math.abs(coffeeQ/n-.55)*23+Math.abs(juiceQ*1000/n-300)*.045+
+     (pair.length===1&&count>=3?13:0)+pair.reduce((s,[it,q])=>s+(4-preference(it))*q/count*12,0)+
+     Math.max(0,e/n-c.target.barFill)*2;
+   const key=[Math.round(p/n/6),Math.round(k/n/4),pair.length,i%3].join('/');
+   const old=bins.get(key);
+   if(!old||flat+k/n*.06<old.flat+old.k/n*.06)bins.set(key,{p,k,e,flat,lines:[...chosen,...lines]});
+  }
+ }
+ return [...bins.values()];
+}
+// Compact service: cover the coefficient deficit using shared juice, tea
+// pots and water. A half-litre pitcher can replace multiple small glasses.
+function compactDrinks(c,items){
+ const {n,rest,barMode:mode}=c,plans=[];
+ const find=(group,size)=>items.filter(x=>x.c==='bar'&&x.id.startsWith('bar-'+group)&&x.ml===size).sort((a,b)=>preference(b)-preference(a));
+ const jug=find('mors',1000),half=find('mors',500),cup=find('mors',200),pot=find('tea',1000),small=find('tea',500),water=find('water',500);
+ const strong=mode==='alcohol',dry=mode==='dry',wine=items.filter(x=>x.c==='bar'&&/^(Вино|Игристое)/.test(x.n)&&x.ml===750).sort((a,b)=>preference(b)-preference(a));
+ const wineMin=strong?181:75,wineMax=strong?300:180;
+ const glasses=dry?0:Math.ceil(wineMin*n/150);
+ if(glasses*150>wineMax*n||!jug.length||!half.length||!cup.length||!small.length||!water.length)return plans;
+ for(const jugs of new Set([0,1,...[.2,.3,.4,.5,.6,.65].map(k=>Math.floor(n*k*2))])){
+  for(const cups of (n<5?[0,1,2]:[0]))for(const waters of new Set([0,1,Math.round(.3*n),Math.round(.5*n)])){
+   const juice=jugs*500+cups*200;
+   if(juice>650*n||waters>n)continue;
+   const lines=[],add=(it,q)=>{if(it&&q>0)lines.push(pack(it,q,rest));};
+   add(wine[0],Math.floor(glasses/5));add(find('gran',150)[0],glasses%5);
+   const poured=lines.reduce((v,l)=>v+l.q*l.it.ml,0);
+   if(poured!==glasses*150)continue;
+   const big=Math.floor(jugs/2);
+   add(jug[0],Math.ceil(big/2));add(jug[1],Math.floor(big/2));add(half[0],jugs%2);add(cup[0],cups);add(water[0],waters);
+   const minSoft=dry?450:220;
+   const pots=Math.max(0,Math.ceil((minSoft*n-juice-waters*500)/500),Math.ceil((c.target.barFill*n-fold(lines).e-1e-7)/portionFactor(small[0])));
+   if(pots>n)continue;
+   add(pot[0],Math.floor(pots/2));add(small[0],pots%2);
+   const b=fold(lines),amount=drinkAmounts(c,lines);
+   if(amount.over||amount.total-poured<minSoft*n||lines.length<2||b.e<c.target.barFill*n-1e-7)continue;
+   plans.push({...b,lines,flat:65+Math.abs(juice/n-350)*.08+Math.abs(amount.total/n-720)*.05+(pots?0:12)});
+  }
+ }
+ return plans;
+}
 function bars(c,available){
  const n=c.n, dry=c.barMode==='dry', strong=c.barMode==='alcohol',rand=sequence(n+507);
  const ids=[...available.values()].filter(x=>x.c==='bar'),pool=(prefix,ml)=>ids.filter(x=>x.id.startsWith('bar-'+prefix)&&(!ml||x.ml===ml));
  const wine=ids.filter(x=>/^(Вино|Игристое)/.test(x.n)&&x.ml===750), glass=ids.filter(x=>/^(Вино|Игристое)/.test(x.n)&&x.ml===150);
  const sets=pool('nal-set'),shots=pool('nal-melon'),water=pool('water'),coffee=pool('coffee');
- const juice=pool('mors',n>=5?1000:200),tea=pool('tea',n>=5?1000:500),lemon=pool('lemon',n>=6?1000:300),fresh=pool('lemon',300);
+ const juice=pool('mors',n>=5?1000:200),tea=pool('tea',n>=5?1000:500),pitchers=pool('lemon',1000),half=pool('lemon',500),fresh=pool('lemon',300);
  const pick=a=>a[Math.floor(rand()*a.length)],bins=new Map();
- for(let i=0;i<6500;i++){
+ const preferred=pool=>pool.reduce((best,it)=>!best||preference(it)>preference(best)?it:best,null);
+ const highDry=dry&&c.target.barFill>5,smallTea=pool('tea',500),smallCoffee=pool('coffee',200);
+ for(let i=0;i<(highDry?8000:6500);i++){
   const lines=[];let ml=0,alc=0,liquor=0;
-  function add(it,q){if(!it||q<1)return;lines.push(pack(it,q,c.rest));ml+=it.ml*q;}
+  function add(it,q){
+   if(!it||q<1)return;
+   if(/^bar-mors-/.test(it.id)&&q>1&&it.ml*q>300*n){
+    const other=juice.find(x=>x.id!==it.id);
+    if(other){
+     const part=Math.floor(q/2);
+     lines.push(pack(other,part,c.rest));ml+=other.ml*part;q-=part;
+    }
+   }
+   lines.push(pack(it,q,c.rest));ml+=it.ml*q;
+  }
   if(!dry){
    const low=strong?181:75,high=strong?300:180;
    const bottle=n>=5&&Math.floor(high*n/750)>=Math.ceil(low*n/750);
    const unit=bottle?750:150,min=Math.ceil(low*n/unit),max=Math.floor(high*n/unit);
    const q=min+Math.floor(rand()*(max-min+1));
-   add(pick(bottle?wine:glass),q);alc=ml;
+   add(preferred(bottle?wine:glass),q);alc=ml;
    if(alc<low*n||alc>high*n)continue;
    if(rand()<(strong?.72:.28)){
     const set=n>=10&&(strong||n>=20);
     const qty=Math.floor((strong?50:25)*n/(set?500:50));
-    if(qty)add(pick(set?sets:shots),rand()<.55?qty:Math.ceil(qty/2));
+    if(qty)add(preferred(set?sets:shots),rand()<.55?qty:Math.ceil(qty/2));
     liquor=ml-alc;
    }
   }
   const softStart=ml;
   function portion(a,volume){const it=pick(a);if(it)add(it,Math.round(volume*n/it.ml));}
-  if(i>=4800){
-   // Include shared pitchers alongside individual servings. Alternate flavours,
-   // at most one coffee and two lemonades per guest.
-   const level=pick([0,.5,1,1.25,1.5,1.75,2]),count=Math.round(level*n);
-   if(count&&fresh.length>=2){
-    add(fresh[0],Math.min(count,Math.ceil(count/2)));
-    add(fresh[1],Math.floor(count/2));
+  // Choose a table-sized quantity before considering any price. Do not
+  // round a pitcher up past the total limit or sell glasses in its place.
+  function lemonade(fraction){
+   const wanted=Math.floor(lemonLimit(c)*300*fraction);
+   const size=wanted>=1000?1000:wanted>=500?500:300;
+   const pool=size===1000?pitchers:size===500?half:fresh;
+   if(!pool.length||wanted<size)return;
+   const a=preferred(pool),b=preferred(pool.filter(x=>x.n!==a.n)),qty=Math.floor(wanted/size);
+   if(size===1000&&qty===1&&half.length>=2){
+    const first=pick(half),second=pick(half.filter(x=>x.n!==first.n));
+    add(first,1);add(second,1);return;
    }
-   if(rand()<.6)add(pick(coffee),rand()<.6?n:Math.ceil(n/2));
+   add(a,b?Math.ceil(qty/2):qty);
+   if(b)add(b,Math.floor(qty/2));
+   if(size===1000&&wanted-qty*size>=500){
+    const small=half.find(x=>x.n===b?.n)||half[0];add(small,1);
+   }
+  }
+  if(i>=6500){
+   // At high fill, compute the remaining tea servings from the coefficient
+   // deficit. Use half-litre pots for the remainder, never a budget target.
+   const cup=pick(smallCoffee);
+   portion(juice,pick([480,520,560,600,640]));
+   lemonade(pick([0,.35,.5,.7,.85,1]));
+   add(cup,Math.ceil(n*pick([.4,.5,.65,.75])));
+   const pot=pick(smallTea),need=c.target.barFill*n-fold(lines).e;
+   if(pot&&need>0){
+    const count=Math.ceil((need-1e-8)/portionFactor(pot));
+    const large=ids.find(x=>x.n===pot.n&&x.ml===1000);
+    if(large&&portionFactor(large)===2*portionFactor(pot)){
+     add(large,Math.floor(count/2));add(pot,count%2);
+    }else add(pot,count);
+   }
+  }else if(i>=4800){
+   lemonade(pick([0,.5,.75,1]));
+   if(rand()<.55)add(pick(coffee),Math.ceil(n*pick([.33,.5,.75])));
    const space=Math.min(650,(1250*n-ml)/n);
    if(space>0){
     const juicePart=pick([0,.5,.75,1,1]);
     portion(juice,space*juicePart);portion(tea,space*(1-juicePart));
    }
   }else{
-  portion(juice,pick([0,150,210,300,400,500]));
-  portion(tea,pick([0,0,170,250,340,400]));
-  if(rand()<.54)portion(water,pick([150,250,500]));
-  if(rand()<.65)portion(rand()<.55?fresh:lemon,pick([150,225,300,400]));
-  if(rand()<.46)add(pick(coffee),Math.ceil(n*pick([.33,.5,.75,1])));
+   portion(juice,pick([0,150,210,300,400,500]));
+   portion(tea,pick([0,0,170,250,340,400]));
+   if(rand()<.54)portion(water,pick([150,250,500]));
+   if(rand()<.68)lemonade(pick([.5,.75,1]));
+   if(rand()<.46)add(pick(coffee),Math.ceil(n*pick([.33,.5,.75])));
   }
-  if(ml>1250*n||lines.some(l=>l.it.id.startsWith('bar-mors')&&l.it.ml*l.q>650*n)||ml-softStart<(dry?450:220)*n||lines.length<2)continue;
+  if(ml>1250*n||ml-softStart<(dry?450:220)*n||lines.length<2)continue;
+  const portions=drinkAmounts(c,lines);
+  if(portions.over)continue;
   const b=fold(lines),vol=ml/n,fill=b.e/n;
-  const penalty=Math.abs(vol-(c.target.barFill>5?1130:dry?780:710))*.09+
-    Math.max(0,fill-c.target.barFill)*12+Math.max(0,c.target.barFill-fill)*40000+
-    Math.abs(alc/n-(dry?0:strong?235:120))*.22+liquor/n*.34+(lines.length<3?9:0);
+  // Prioritise variety: shared cold drinks, tea or coffee, plus wine
+  // according to the selected mode. No price target is used here.
+  const penalty=(portions.lemonade===0?15:0)+lines.reduce((t,l)=>t+Math.max(0,4-preference(l.it))*2.5,0)+Math.abs(vol-(c.target.barFill>5?1150:dry?900:825))*.18+
+    Math.max(0,fill-c.target.barFill)*3+Math.max(0,c.target.barFill-fill)*40000+
+    Math.abs(alc/n-(dry?0:strong?235:150))*.45+Math.abs(liquor/n-(dry?0:strong?35:18))*.6+
+    Math.abs(portions.lemonade/n-(dry?235:130))*.1+
+    Math.abs(portions.juice/n-220)*.055+Math.abs(portions.coffee/n-(dry?.5:.3))*36+
+    (lines.some(l=>l.it.id.startsWith('bar-tea'))?0:dry?18:6);
   const key=Math.round(b.p/n/10),old=bins.get(key);
-  if(!old||penalty+b.k/n*.23<old.flat+old.k/n*.23)bins.set(key,{...b,lines,flat:penalty});
+  if(!old||penalty+b.k/n*.06<old.flat+old.k/n*.06)bins.set(key,{...b,lines,flat:penalty});
  }
- return [...bins.values()].sort((a,b)=>a.p-b.p);
+ // Select a reference bar independently of the price range. Allow less
+ // expensive, smaller sets for a tight ceiling, never an upsell to meet a floor.
+ const plans=[...bins.values()].sort((a,b)=>a.flat-b.flat||a.p-b.p);
+ if(!plans.length)return [];
+ const usual=plans[0],base=drinkAmounts(c,usual.lines);
+ return plans.filter(plan=>{
+  if(plan.p>usual.p)return false;
+  const amounts=drinkAmounts(c,plan.lines);
+  return amounts.total<=base.total&&amounts.lemonade<=base.lemonade;
+ });
 }
 function cost(it,rest){if(it.custom||it.c==='bar')return it.unitCost;if(rest==='Корпоратив'){const v=['Центр','Диди','Меоре','Романи'].map(r=>it.unitCostByRestaurant?.[r]);return v.every(Number.isFinite)?Math.max(...v):null;}return it.unitCostByRestaurant?.[rest];}
 function config(n,hi,rest,barMode,accents=[],lo=''){
@@ -135,7 +339,109 @@ function accentMass(c,lines){
 function accentCount(c,lines){
  return [0,1,2].map(i=>new Set(lines.filter(x=>accentOf(x.it,c)===i&&(i!==2||x.it.id.split('-')[0]!=='12737')).map(x=>x.it.n.toLowerCase().trim().replaceAll('ё','е').replace(/\s+/g,' '))).size);
 }
+// Relative ranks from the confirmed dining-room ABC report, 21 Nov–20 Dec 2026.
+// An earlier class always outranks a later one within a comparable group.
+// The second field orders actual gross margin per sold unit, not catalogue price.
+const HALL_RANK={"12737":["A",3,4],"15211":["A",1,4],"17776":["B",0,4],"18508":["B",2,4],"13083":["A",5,6],"22714":["A",4,6],"23027":["A",2,6],"26271":["A",1,6],"438283":["A",3,6],"439249":["A",0,6],"13730":["B",2,3],"16614":["B",0,3],"17816":["A",1,3],"13758":["B",1,6],"15703":["A",3,6],"16473":["C",5,6],"17124":["B",2,6],"438795":["B",0,6],"440202":["B",4,6],"14063":["B",1,4],"15980":["B",2,4],"21935":["A",0,4],"441100":["B",3,4],"19374":["B",4,6],"19375":["B",3,6],"19376":["B",0,6],"19379":["A",5,6],"19380":["A",2,6],"21880":["B",1,6],"25350":["B",0,2],"440815":["B",1,2],"bar-kang-150":["C",3,8],"bar-kind-150":["C",0,8],"bar-areni-150":["C",5,8],"bar-gran-150":["B",6,8],"bar-home-r-150":["C",4,8],"bar-home-w-150":["C",2,8],"bar-roseb-150":["C",1,8],"bar-sparkgran-150":["C",7,8],"bar-areni-300":["C",1,5],"bar-gran-300":["B",2,5],"bar-home-r-300":["C",3,5],"bar-home-w-300":["C",0,5],"bar-sparkgran-300":["C",4,5],"bar-areni-750":["C",4,5],"bar-gran-750":["A",3,5],"bar-home-r-750":["C",1,5],"bar-roseb-750":["C",0,5],"bar-sparkgran-750":["C",2,5],"bar-nal-melon-50":["B",0,1],"bar-nal-set-b-500":["C",0,2],"bar-nal-set-a-500":["C",1,2],"bar-lemon-sakw-300":["C",1,2],"bar-lemon-alaz-300":["C",0,2],"bar-lemon-sakw-1000":["B",1,4],"bar-lemon-alaz-1000":["C",0,4],"bar-lemon-barb-1000":["C",3,4],"bar-lemon-ch-1000":["C",2,4],"bar-lemon-sakw-500":["B",2,4],"bar-lemon-alaz-500":["C",0,4],"bar-lemon-barb-500":["C",3,4],"bar-lemon-ch-500":["C",1,4],"bar-tea-sun-500":["B",1,4],"bar-tea-beb-500":["C",0,4],"bar-tea-kav-500":["C",3,4],"bar-tea-milk-500":["C",2,4],"bar-tea-sun-1000":["B",1,4],"bar-tea-beb-1000":["B",0,4],"bar-tea-kav-1000":["B",3,4],"bar-tea-milk-1000":["B",2,4],"bar-coffee-am-200":["B",0,2],"bar-coffee-cap-200":["B",1,2],"bar-coffee-lat-300":["C",0,1],"bar-mors-mal-200":["B",1,2],"bar-mors-br-200":["B",0,2],"bar-mors-mal-1000":["B",3,4],"bar-mors-obl-1000":["B",0,4],"bar-mors-sm-1000":["B",2,4],"bar-mors-br-1000":["B",1,4],"bar-mors-mal-500":["C",1,2],"bar-mors-br-500":["C",0,2],"bar-water-500":["B",1,2],"bar-water-g-500":["C",0,2]};
+function preference(it){
+ const a=HALL_RANK[it.id];if(!a)return 0;
+ return ({A:3,B:1.8,C:.6}[a[0]]||0)+.9*(1-a[1]/Math.max(1,a[2]-1));
+}
+function eligibleDesserts(c,items=MENU){
+ return items.filter(it=>it.c==='dess'&&it.ab&&['A','B'].includes(HALL_RANK[it.id]?.[0])&&
+  (!it.rest||it.rest.includes(c.rest))&&confirmed(it,c.rest)&&cost(it,c.rest)<=it.p*c.target.total)
+  .sort((a,b)=>preference(b)-preference(a));
+}
+const saladKinds=n=>n>=12?3:n>=3?2:1;
+const saladCap=n=>Math.ceil(n/4);
+const tableGroup=it=>it.c==='hot'&&GRILL.has(it.id.split('-')[0])?'grill':it.c;
+const sharedLabels={app:'Закуски',sal:'Салаты',hot:'Горячее без мангала',grill:'Мангал',bake:'Выпечка',dess:'Десерты',side:'Гарнир'};
+// Per-person weights for a shared table of 8 or more. Grilled dishes are
+// disjoint from the rest of the hot food. Bread cannot replace a pastry.
+const tableWeights={app:[100,200],sal:[90,185],hot:[65,165],grill:[90,200],bake:[60,165],dess:[25,90],side:[0,75]};
+function minKinds(n,key){
+ if(key==='sal')return saladKinds(n);
+ if(key==='app'&&n>=8||key==='grill'&&n>=12||key==='bake'&&n>=16||key==='hot'&&n>=16)return 2;
+ return key==='side'?0:1;
+}
+function tableIssues(c,lines){
+ const n=c.n,problems=[];
+ for(const key of c.accents.length?['sal']:Object.keys(sharedLabels)){
+  if(key==='dess'&&!eligibleDesserts(c).length)continue;
+  const part=lines.filter(l=>tableGroup(l.it)===key);
+  const q=part.reduce((s,l)=>s+l.q,0),g=part.reduce((s,l)=>s+l.w,0)/n;
+  const count=new Set(part.filter(l=>l.it.id!=='12737').map(l=>flavourName(l.it.n))).size;
+  const min=minKinds(n,key),label=sharedLabels[key],range=tableWeights[key];
+  if(count<min)problems.push(label+' — '+count+' из '+min+' видов');
+  else if(key==='sal'&&q<Math.ceil(n/2))problems.push('Салаты — не менее '+Math.ceil(n/2)+' порций');
+  else if(!c.accents.length&&n>=8&&(g<range[0]||g>range[1]))problems.push(label+' — '+nf(g,1)+' г/гость при ориентире '+range.join('–')+' г');
+ }
+ return problems;
+}
+function balancedPlans(c,all){
+ const n=c.n,random=sequence(218*n+261),corp=c.rest==='Корпоратив',bins=new Map();
+ const desserts=eligibleDesserts(c,all),keys=Object.keys(sharedLabels).filter(k=>k!=='dess'||desserts.length);
+ const pick=a=>a[Math.floor(random()*a.length)];
+ const groups=keys.map(key=>{
+  const pool=all.filter(it=>tableGroup(it)===key&&it.id!=='12737').sort((a,b)=>preference(b)-preference(a));
+  const options=[],min=minKinds(n,key),[lo,hi]=tableWeights[key];
+  if(key==='side'||n===1)options.push({p:0,k:0,w:0,e:0,flat:key==='side'?0:3000,lines:[],missing:key==='side'?0:1});
+  if(!pool.length)return options;
+  const push=lines=>{
+   const v=fold(lines),g=v.w/n;
+   if(n>=8&&(g<lo||g>hi))return;
+   const taste=lines.reduce((s,l)=>s+l.q*(4-preference(l.it)),0)/n;
+   const over=lines.reduce((s,l)=>s+Math.max(0,l.q/n-.38),0);
+   const flat=45*taste+over*32+Math.abs(g-(lo+hi)/2)*.19;
+   options.push({...v,lines,flat,missing:0});
+  };
+  if(key==='dess'){
+   // A fixed shared dessert, selected before budget matching.
+   push([pack(desserts[0],Math.ceil(n*.5),c.rest)]);
+   return options;
+  }
+  for(let i=0;i<240;i++){
+   const extra=key==='app'&&n>=12&&random()<.7||key==='grill'&&n>=16&&random()<.25;
+   const count=Math.min(pool.length,Math.max(1,min+Number(extra)));
+   const remaining=pool.slice(),chosen=[];
+   for(let j=0;j<count;j++){
+    const index=Math.floor(Math.pow(random(),i%3===0?2:1)*remaining.length);
+    chosen.push(remaining.splice(index,1)[0]);
+   }
+   const average=chosen.reduce((a,it)=>a+it.w,0)/count;
+   const lower=key==='sal'?Math.ceil(n/2):key==='app'?Math.ceil(n/3):1;
+   let qty=Math.max(count,lower,Math.round(n*(lo+random()*(hi-lo))/average));
+   if(key==='sal')qty=Math.min(qty,Math.ceil(n*.75),count*saladCap(n));
+   if(n<=3&&key!=='sal')qty=Math.max(lower,random()<.8?1:2);
+   const lines=chosen.map((it,j)=>pack(it,Math.floor(qty/count)+Number(j<qty%count),c.rest));
+   if(lines.some(l=>l.q>foodLimit(l.it,n)))continue;
+   push(lines);
+  }
+  return options;
+ });
+ if(groups.some(a=>!a.length))return [];
+ const highYield=groups.map(a=>[...a].sort((u,v)=>(v.e-v.w*.0053)-(u.e-u.w*.0053)).slice(0,Math.max(1,Math.ceil(a.length*.22))));
+ for(let i=0;i<(n<=3?6000:corp?32000:17000);i++){
+  let p=0,k=0,w=0,e=0,flat=0,missing=0,hot=0;
+  const use=[];
+  for(let j=0;j<groups.length;j++){
+   const option=(keys[j]==='side'&&random()<.76||n===1&&random()<.44)?groups[j][0]:pick(corp&&i%3===2?highYield[j]:groups[j]);
+   use.push(option);p+=option.p;k+=option.k;w+=option.w;e+=option.e;flat+=option.flat;missing+=option.missing;
+   if(['hot','grill'].includes(keys[j]))for(const l of option.lines)hot+=l.q;
+  }
+  const weight=w/n;
+  const violation=Math.max(0,c.target.kitchenFill-e/n)+Math.max(0,740-weight,weight-800)*.04+
+     Math.max(0,Math.ceil(n/2)-hot)/n*4+missing;
+  flat+=Math.abs(775-weight)*1.45;
+  const key=Math.round(p/n/10)*1000+Math.round((k-c.target.total*p)/n/8);
+  const rank=flat+violation*1e5+(violation>1e-8?1e6:0);
+  if(!bins.has(key)||rank<bins.get(key).rank)bins.set(key,{p,k,w,e,flat,rank,violation,lines:use.flatMap(o=>o.lines)});
+ }
+ return [...bins.values()];
+}
+
 function styleFloor(c,k){
+ if(k==='sal')return Math.ceil(c.n/2);
  if(!c.accents.length)return REQUIRED[k]?Math.ceil(c.n/REQUIRED[k]):0;
  if(['app','sal','hot'].includes(k))return Math.ceil(c.n/5);
  if(k==='side')return c.n>=6?Math.ceil(c.n/5):0;
@@ -161,12 +467,14 @@ function titleRules(c,food){
 // accents and the rest of the table. Sample integer quantities, never prices.
 function kitchenPlans(c,items){
  const {n,target}=c,rand=sequence(n*17+345),corp=c.rest==='Корпоратив';
+ const dessert=corp&&n>=4?eligibleDesserts(c,items)[0]:null;
+ const dessertLine=dessert?pack(dessert,Math.ceil(n/2),c.rest):null;
  const groups=['app','sal','hot','bake','side'],active=[0,1,2].filter(j=>has(c,ACCENT_KEYS[j]));
- const rows=items.filter(it=>groups.includes(it.c)).map((it,index)=>({it,index,g:groups.indexOf(it.c),j:accentOf(it,c),w:it.w,p:it.p,k:cost(it,c.rest),e:portionFactor(it),cap:Math.ceil(n*(it.id==='12737'?.5:.75))}));
+ const rows=items.filter(it=>groups.includes(it.c)).map((it,index)=>({it,index,g:groups.indexOf(it.c),j:accentOf(it,c),w:it.w,p:it.p,k:cost(it,c.rest),e:portionFactor(it),cap:foodLimit(it,n)}));
  const byGroup=groups.map((_,i)=>rows.filter(x=>x.g===i));
  const byStyle=ACCENT_KEYS.map((_,j)=>rows.filter(x=>x.j===j&&x.it.id!=='12737'));
  const regular=rows.filter(x=>x.j<0),floor=groups.map(k=>styleFloor(c,k)),variety=ACCENT_KEYS.map((_,j)=>titleVariety(c,j));
- const maxQ=[1.45,1.2,1.6,has(c,'bake')?1.5:.72,.5].map(x=>Math.ceil(x*n));
+ const maxQ=[1.45,.75,1.6,has(c,'bake')?1.5:.72,.5].map(x=>Math.ceil(x*n));
  const bins=new Map(),q=new Int32Array(rows.length),qty=new Int32Array(5),mass=new Float64Array(3);
  const used=[],minPortion=Math.max(1,Math.floor(n*.08));
  let w,p,k,e,mode,goal;
@@ -184,7 +492,7 @@ function kitchenPlans(c,items){
    const count=q[x.index];
    if(count>=x.cap||qty[x.g]>=maxQ[x.g]||distinct&&count||x.w>room)continue;
    const density=x.e*200/x.w,price=x.p/x.w,margin=(x.p*target.total-x.k)/x.w;
-   const value=rand()*2.1+(mode===0?-.8*price:mode===1?.72*price:mode===2?density*2:mode===3?density*1.15+price*.44:margin)
+   const value=rand()*2.1+preference(x.it)*.38+(mode===0?-.8*price:mode===1?.72*price:mode===2?density*2:mode===3?density*1.15+price*.44:margin)
      +Math.min(.3,margin)*.65-(count/n)*1.1+(corp?density*.65:0);
    if(value>score){best=x;score=value;}
   }
@@ -192,10 +500,21 @@ function kitchenPlans(c,items){
  }
  for(let attempt=0;attempt<(corp?22000:n<9?5500:11000);attempt++){
   q.fill(0);qty.fill(0);mass.fill(0);used.length=0;w=p=k=e=0;mode=attempt%6;
+  // In the high-fill profile try a shared dessert on alternate passes.
+  // No dessert is used for price adjustment. Only keep it for a real fill gap.
+  const includeSweet=dessertLine&&attempt%2===1;
+  if(includeSweet){w=dessertLine.w;p=dessertLine.p;k=dessertLine.k;e=dessertLine.e;}
   goal=n*(corp?775+rand()*25:747+rand()*52);
   const share=.504+rand()*.177;
+  // Split the salad floor across the whole table before reserving accents.
+  const kinds=saladKinds(n),servings=Math.max(kinds,Math.ceil(n/2));
+  for(let j=0;j<kinds;j++){
+   const it=choose(byGroup[1],true);
+   if(it)add(it,Math.floor(servings/kinds)+Number(j<servings%kinds));
+  }
   for(const j of active){
-   for(let i=0;i<variety[j];i++){
+   const represented=used.filter(x=>x.j===j).length;
+   for(let i=represented;i<variety[j];i++){
     const x=choose(byStyle[j],true);if(x)add(x,minPortion);
    }
   }
@@ -228,12 +547,13 @@ function kitchenPlans(c,items){
    const num=Math.min(Math.floor((800*n-w)/x.w),Math.max(1,Math.round(Math.min(gap,n*(.16+.48*rand())))));
    add(x,num);
   }
+  if(includeSweet&&e-dessertLine.e>=target.kitchenFill*n)continue;
   const weight=w/n,fill=e/n;
   let missing=0,style=0,diversity=0,flat=Math.abs(775-weight)*.65;
   for(let i=0;i<5;i++)missing+=Math.max(0,floor[i]-qty[i]);
   for(const x of used){
    const portion=q[x.index]/n;
-   flat+=Math.max(0,portion-.47)*45+Math.max(0,.09-portion)*150;
+   flat+=(4-preference(x.it))*portion*40+Math.max(0,portion-.4)*95+Math.max(0,.09-portion)*150;
    if(x.it.id==='12737')flat+=portion*65;
   }
   if(active.length){
@@ -252,7 +572,7 @@ function kitchenPlans(c,items){
   const key=Math.round(p/n/12)*1000+Math.round((k-target.total*p)/n/14);
   const rank=(violation>1e-8?1e6:0)+violation*1e4+flat+.12*k/n;
   if(!bins.has(key)||rank<bins.get(key).rank){
-   const lines=used.map(x=>pack(x.it,q[x.index],c.rest));
+   const lines=used.map(x=>pack(x.it,q[x.index],c.rest));if(includeSweet)lines.push(dessertLine);
    bins.set(key,{...fold(lines),lines,rank,flat,violation});
   }
  }
@@ -269,8 +589,8 @@ const validBudget=c=>Number.isFinite(c.lo)&&Number.isFinite(c.hi)&&c.lo>=0&&c.hi
 function refine(c,base,available){
  const {n,target}=c,bar=base.bar,bounds=budgetBounds(c);
  const items=available.filter(x=>['app','sal','hot','bake','side'].includes(x.c));
- const cap=it=>Math.ceil(n*(it.id==='12737'?.50:.75));
- const groupMax={app:1.45,sal:1.2,hot:1.6,bake:has(c,'bake')?1.5:.72,side:.5};
+ const cap=it=>foodLimit(it,n);
+ const groupMax={app:1.45,sal:.75,hot:1.6,bake:has(c,'bake')?1.5:.72,side:.5};
  const maxByGroup=Object.fromEntries(Object.keys(groupMax).map(g=>[g,Math.ceil(n*groupMax[g])]));
  let best=base;
  for(let pass=0;pass<6&&best.tier===1;pass++){
@@ -280,7 +600,7 @@ function refine(c,base,available){
   const step=[...new Set([1,Math.ceil(n/12),Math.ceil(n/5),Math.ceil(n/3)])];
   let score=Math.max(0,start.total/n-bounds.hi,bounds.lo-start.total/n)*4+Math.abs(start.food.w/n-775)*.08;
   for(const out of [null,...old])for(const it of [null,...items]){
-   if(!it&&!out||it===out?.it)continue;
+   if(!it&&!out||it===out?.it||out?.it.c==='dess'||it?.id==='12737'&&!c.accents.length)continue;
    for(const d of step){
     const remove=out?Math.min(out.q,d):0;
     const add=it?out?Math.max(1,Math.round(remove*out.it.w/it.w)):d:0;
@@ -298,6 +618,8 @@ function refine(c,base,available){
     const lines=[];for(const [item,count] of next)if(count)lines.push(pack(item,count,c.rest));
     const food={...fold(lines),lines},total=food.p+bar.p;
     if(food.e<target.kitchenFill*n-1e-7||food.k+bar.k>total*target.total+1e-7)continue;
+    if(c.accents.length&&food.lines.some(l=>l.it.c==='dess'&&food.e-l.e>=target.kitchenFill*n))continue;
+    if(tableIssues(c,lines).length||n>=12&&lines.some(l=>l.q<Math.floor(.06*n)))continue;
     const title=titleRules(c,food);
     if(title.outside>1e-10||title.variety)continue;
     score=rank;best={food,bar,total,tier:gap>1e-8?1:0};
@@ -307,16 +629,72 @@ function refine(c,base,available){
  }
  return best;
 }
+// Offline whole-portion solutions in 1% / 5% shares, grouped by active
+// categories and filling plan. Only mix proportions are stored. Always
+// scale to actual party size and recompute costs and constraints in situ.
+const SHARE_PATTERNS={"0":[{"15211":5,"18508":15,"15703":50,"438795":60,"26271":25,"438283":25,"439249":25,"19375":25,"19380":5,"17816":35,"21935":20,"14063":50,"440815":50},{"15211":5,"18508":15,"15703":20,"438795":60,"13758":30,"26271":25,"438283":25,"439249":25,"19374":5,"19375":25,"17816":40,"21935":20,"14063":50,"440815":50},{"15211":5,"18508":15,"15703":10,"438795":60,"13758":45,"26271":25,"438283":25,"439249":25,"19374":20,"19375":10,"17816":35,"21935":20,"14063":50,"440815":50},{"15211":5,"18508":15,"15703":10,"438795":60,"13758":45,"26271":25,"438283":25,"439249":25,"19375":25,"19376":5,"17816":35,"21935":15,"14063":55,"440815":50},{"17776":5,"18508":15,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":25,"19376":5,"17816":35,"21935":20,"14063":50,"440815":50},{"15211":5,"18508":15,"15703":5,"438795":60,"13758":50,"26271":25,"438283":25,"439249":25,"19375":20,"19376":10,"17816":35,"21935":15,"14063":55,"440815":50},{"15211":5,"18508":15,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":25,"19376":10,"17816":25,"21935":20,"14063":50,"440815":50},{"15211":5,"18508":15,"15703":5,"438795":60,"13758":50,"26271":20,"438283":25,"439249":25,"19375":15,"19376":15,"17816":40,"21935":15,"14063":55,"440815":50},{"15211":5,"18508":15,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":15,"19376":15,"17816":30,"21935":30,"14063":40,"440815":50},{"15211":5,"18508":15,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":5,"19376":20,"17816":40,"21935":20,"14063":50,"440815":50},{"15211":5,"18508":15,"15703":5,"438795":60,"13758":50,"26271":25,"438283":25,"439249":25,"19375":5,"19376":25,"17816":25,"21935":30,"14063":40,"440815":50},{"15211":5,"18508":15,"438795":60,"13758":55,"22714":25,"26271":25,"438283":25,"19375":5,"19376":30,"17816":40,"21935":10,"14063":60,"440815":50},{"15211":5,"18508":15,"15703":10,"438795":60,"13758":45,"26271":25,"438283":25,"439249":25,"19375":5,"19376":35,"17816":5,"21935":20,"14063":50,"440815":50},{"15211":5,"18508":13,"15703":50,"438795":60,"26271":25,"438283":25,"439249":25,"19375":25,"19380":5,"17816":37,"21935":15,"14063":58,"440815":50},{"15211":5,"18508":13,"15703":22,"438795":60,"13758":31,"26271":25,"438283":25,"439249":25,"19374":5,"19375":24,"17816":40,"21935":13,"14063":60,"440815":50},{"15211":5,"18508":13,"15703":10,"438795":60,"13758":45,"26271":25,"438283":25,"439249":25,"19374":5,"19375":24,"17816":39,"21935":16,"14063":57,"440815":50},{"15211":5,"18508":13,"15703":8,"438795":60,"13758":47,"26271":25,"438283":25,"439249":25,"19375":23,"19376":5,"17816":42,"21935":12,"14063":60,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":56,"26271":25,"438283":25,"439249":25,"19375":22,"19376":6,"17816":43,"21935":12,"14063":59,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":56,"26271":24,"438283":25,"439249":25,"19375":18,"19376":9,"17816":42,"21935":13,"14063":60,"440815":50},{"15211":5,"18508":13,"438795":59,"13758":57,"26271":25,"438283":25,"439249":25,"19375":16,"19376":11,"17816":40,"21935":13,"14063":60,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":12,"19376":14,"17816":41,"21935":17,"14063":56,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":56,"26271":25,"438283":25,"439249":25,"19375":10,"19376":16,"17816":40,"21935":13,"14063":60,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":56,"26271":25,"438283":25,"439249":24,"19375":5,"19376":20,"17816":42,"21935":15,"14063":58,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":56,"26271":25,"438283":25,"439249":23,"19375":5,"19376":24,"17816":35,"21935":15,"14063":58,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":5,"19376":28,"17816":24,"21935":14,"14063":59,"440815":50},{"15211":6,"18508":12,"438795":60,"13758":56,"26271":25,"438283":25,"439249":25,"19375":5,"19376":32,"17816":13,"21935":14,"14063":59,"440815":50}],"8":[{"15211":5,"18508":25,"15703":35,"438795":60,"13758":15,"22714":25,"26271":25,"438283":25,"19374":5,"19375":30,"17816":30,"21935":20,"14063":50,"440815":50},{"15211":5,"18508":20,"15703":10,"438795":60,"13758":45,"22714":25,"26271":25,"438283":25,"19375":25,"21880":5,"17816":40,"21935":30,"14063":40,"440815":50},{"15211":5,"18508":15,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19374":5,"19375":25,"17816":35,"21935":30,"14063":40,"440815":50},{"15211":5,"18508":15,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":30,"19376":5,"17816":25,"21935":25,"14063":45,"440815":50},{"15211":5,"18508":15,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":15,"19380":5,"19376":10,"17816":35,"21935":15,"14063":55,"440815":50},{"15211":5,"18508":15,"440202":5,"438795":60,"13758":50,"26271":25,"438283":25,"439249":25,"19375":15,"19376":15,"17816":35,"21935":10,"14063":60,"440815":50},{"15211":5,"18508":15,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":15,"19376":15,"17816":30,"21935":30,"14063":40,"440815":50},{"15211":5,"18508":15,"15703":5,"438795":60,"13758":50,"26271":25,"438283":25,"439249":25,"19380":5,"19376":20,"17816":40,"21935":15,"14063":55,"440815":50},{"15211":5,"18508":15,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":5,"19376":20,"17816":40,"21935":20,"14063":50,"440815":50},{"15211":5,"18508":15,"15703":5,"438795":60,"13758":50,"26271":25,"438283":25,"439249":25,"19375":5,"19376":25,"17816":25,"21935":30,"14063":40,"440815":50},{"15211":5,"18508":15,"438795":60,"13758":55,"22714":25,"26271":25,"438283":25,"19380":5,"19376":30,"17816":40,"21935":10,"14063":60,"440815":50},{"17776":5,"18508":15,"15703":5,"438795":60,"13758":50,"22714":25,"26271":25,"438283":25,"19375":5,"19376":35,"17816":25,"21935":20,"14063":50,"440815":50},{"15211":5,"18508":15,"438795":55,"13758":60,"26271":25,"438283":25,"439249":25,"19375":5,"19376":35,"17816":5,"21935":20,"14063":50,"440815":50},{"15211":5,"18508":19,"15703":33,"438795":60,"13758":19,"22714":25,"26271":25,"438283":25,"19374":5,"19375":26,"17816":44,"21935":15,"14063":58,"440815":50},{"15211":5,"18508":13,"15703":11,"438795":60,"13758":44,"26271":25,"438283":25,"439249":25,"19374":5,"19375":24,"17816":39,"21935":15,"14063":58,"440815":50},{"15211":5,"18508":13,"15703":9,"438795":60,"13758":44,"26271":25,"438283":25,"439249":25,"19375":23,"19376":5,"17816":42,"21935":15,"14063":58,"440815":50},{"15211":5,"18508":13,"438795":59,"13758":57,"26271":25,"438283":25,"439249":25,"19375":22,"19376":6,"17816":39,"21935":16,"14063":57,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":55,"26271":25,"438283":25,"439249":24,"19375":16,"19376":11,"17816":43,"21935":14,"14063":59,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":12,"19376":14,"17816":41,"21935":17,"14063":56,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":56,"26271":25,"438283":25,"439249":25,"19375":10,"19376":16,"17816":40,"21935":14,"14063":59,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":6,"19376":19,"17816":43,"21935":15,"14063":57,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":55,"26271":25,"438283":25,"439249":25,"19375":5,"19376":21,"17816":39,"21935":15,"14063":58,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":56,"26271":25,"438283":25,"439249":25,"19375":5,"19376":24,"17816":32,"21935":13,"14063":60,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":56,"26271":25,"438283":25,"439249":24,"19375":5,"19376":28,"17816":24,"21935":16,"14063":57,"440815":50},{"15211":5,"18508":13,"438795":60,"13758":56,"26271":25,"438283":25,"439249":24,"19375":5,"19376":32,"17816":16,"21935":13,"14063":60,"440815":50},{"15211":5,"18508":13,"438795":59,"13758":57,"26271":25,"438283":25,"439249":25,"19375":5,"19376":36,"17816":5,"21935":13,"14063":60,"440815":50}],"1":[{"18508":20,"15703":40,"17124":10,"438795":60,"22714":25,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60,"441100":25},{"18508":20,"15703":25,"440202":5,"438795":60,"13758":25,"22714":25,"26271":15,"438283":25,"17816":20,"21935":60,"14063":60,"441100":35},{"18508":20,"438795":60,"13758":40,"22714":25,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60,"441100":40},{"18508":15,"12737":5,"438795":60,"13758":55,"22714":20,"26271":25,"438283":25,"17816":20,"21935":55,"14063":60,"441100":40},{"18508":15,"12737":5,"438795":60,"13758":60,"22714":20,"26271":15,"438283":25,"17816":20,"21935":60,"14063":60,"441100":40},{"18508":20,"438795":60,"13758":60,"22714":20,"26271":15,"438283":25,"19376":5,"17816":20,"21935":50,"14063":60,"441100":40},{"18508":20,"440202":5,"438795":60,"13758":60,"22714":25,"26271":15,"438283":25,"19376":10,"17816":20,"21935":40,"14063":60,"441100":35},{"18508":15,"12737":5,"438795":60,"13758":60,"22714":20,"26271":10,"438283":25,"19376":10,"17816":20,"21935":50,"14063":60,"441100":40},{"18508":20,"438795":60,"13758":60,"22714":20,"26271":10,"438283":25,"19376":15,"17816":20,"21935":40,"14063":60,"441100":40},{"18508":20,"15703":5,"438795":60,"13758":60,"22714":20,"26271":20,"438283":25,"19376":20,"17816":20,"21935":20,"14063":60,"441100":40},{"18508":20,"15703":5,"438795":60,"13758":60,"22714":25,"26271":25,"438283":25,"19376":25,"17816":20,"21935":5,"14063":60,"441100":40},{"18508":20,"438795":60,"13758":60,"22714":20,"26271":25,"438283":25,"19376":30,"17816":20,"21935":5,"14063":60,"441100":40},{"18508":17,"15703":48,"440202":11,"438795":60,"22714":25,"26271":25,"438283":25,"17816":20,"21935":57,"14063":60,"441100":27},{"18508":17,"15703":21,"438795":60,"13758":26,"22714":25,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60,"441100":36},{"18508":17,"15703":10,"438795":60,"13758":40,"22714":24,"26271":24,"438283":25,"17816":20,"21935":60,"14063":60,"441100":37},{"18508":17,"438795":60,"13758":56,"22714":24,"26271":22,"438283":25,"17816":20,"21935":58,"14063":60,"441100":37},{"18508":17,"438795":60,"13758":52,"22714":25,"26271":19,"438283":25,"19376":5,"17816":20,"21935":56,"14063":60,"441100":37},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19376":5,"17816":21,"21935":58,"14063":60,"441100":36},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19376":7,"17816":20,"21935":55,"14063":60,"441100":37},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":21,"438283":25,"19376":10,"17816":20,"21935":41,"14063":60,"441100":37},{"18508":17,"438795":60,"13758":60,"22714":24,"26271":14,"438283":25,"19376":12,"17816":20,"21935":45,"14063":60,"441100":37},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":18,"438283":25,"19376":16,"17816":20,"21935":35,"14063":60,"441100":37},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19376":20,"17816":20,"21935":37,"14063":60,"441100":36},{"18508":17,"438795":60,"13758":59,"22714":24,"26271":14,"438283":25,"19376":25,"17816":20,"21935":27,"14063":60,"441100":37},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":12,"438283":25,"19376":30,"17816":21,"21935":20,"14063":60,"441100":36}],"9":[{"18508":20,"15703":25,"17124":30,"438795":60,"13758":20,"22714":25,"26271":25,"438283":25,"17816":20,"21935":55,"14063":60,"441100":5},{"18508":20,"440202":25,"438795":60,"13758":45,"22714":25,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60,"441100":15},{"18508":20,"440202":10,"438795":60,"13758":55,"22714":25,"26271":20,"438283":25,"17816":20,"21935":55,"14063":60,"441100":30},{"18508":20,"17124":5,"438795":60,"13758":55,"22714":25,"26271":15,"438283":25,"19376":5,"17816":20,"21935":50,"14063":60,"441100":35},{"18508":20,"438795":60,"13758":60,"22714":20,"26271":15,"438283":25,"19376":5,"17816":20,"21935":50,"14063":60,"441100":40},{"18508":20,"438795":60,"13758":60,"22714":25,"26271":20,"438283":25,"19376":10,"17816":20,"21935":35,"14063":60,"441100":40},{"18508":15,"12737":5,"438795":60,"13758":60,"22714":20,"26271":10,"438283":25,"19376":10,"17816":20,"21935":50,"14063":60,"441100":40},{"18508":20,"15703":5,"440202":5,"438795":60,"13758":60,"22714":25,"26271":25,"438283":25,"19376":15,"17816":20,"21935":20,"14063":60,"441100":35},{"18508":20,"438795":60,"13758":60,"22714":20,"26271":10,"438283":25,"19376":15,"17816":20,"21935":40,"14063":60,"441100":40},{"18508":20,"15703":5,"438795":60,"13758":60,"22714":20,"26271":20,"438283":25,"19376":20,"17816":20,"21935":20,"14063":60,"441100":40},{"18508":15,"12737":5,"438795":60,"13758":60,"22714":20,"26271":25,"438283":25,"19376":25,"17816":20,"21935":15,"14063":60,"441100":40},{"18508":15,"12737":5,"440202":10,"438795":60,"13758":60,"22714":25,"26271":15,"438283":25,"19376":30,"17816":20,"21935":15,"14063":60,"441100":30},{"18508":20,"440202":5,"438795":60,"13758":60,"22714":25,"26271":20,"438283":25,"19376":35,"17816":20,"14063":60,"441100":35},{"18508":20,"15703":10,"440202":15,"438795":60,"13758":15,"22714":25,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60,"441100":25,"440815":50},{"18508":20,"17124":5,"438795":60,"13758":40,"22714":20,"26271":20,"438283":25,"17816":20,"21935":55,"14063":60,"441100":35,"440815":50},{"18508":15,"12737":5,"438795":60,"13758":55,"22714":25,"26271":20,"438283":25,"17816":25,"21935":40,"14063":60,"441100":40,"440815":50},{"18508":15,"12737":5,"438795":60,"13758":55,"22714":20,"26271":25,"438283":25,"19376":5,"17816":20,"21935":35,"14063":60,"441100":40,"440815":50},{"18508":20,"15703":5,"438795":60,"13758":50,"22714":25,"26271":10,"438283":25,"19376":10,"17816":20,"21935":35,"14063":60,"441100":40,"440815":50},{"18508":15,"15703":5,"12737":5,"438795":60,"13758":60,"22714":20,"26271":10,"438283":25,"19376":10,"17816":25,"21935":30,"14063":60,"441100":40,"440815":50},{"18508":20,"438795":60,"13758":50,"22714":20,"26271":10,"438283":25,"19376":15,"17816":20,"21935":35,"14063":60,"441100":40,"440815":50},{"18508":20,"438795":60,"13758":55,"22714":15,"26271":10,"438283":25,"19376":15,"17816":20,"21935":30,"14063":60,"441100":45,"440815":50},{"18508":15,"12737":5,"438795":60,"13758":60,"22714":20,"26271":10,"438283":25,"19376":15,"17816":20,"21935":30,"14063":60,"441100":40,"440815":50},{"18508":20,"438795":60,"13758":60,"22714":20,"26271":10,"438283":25,"19376":20,"17816":20,"21935":20,"14063":60,"441100":40,"440815":50},{"18508":20,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19376":25,"17816":20,"21935":10,"14063":60,"441100":40,"440815":50},{"18508":20,"440202":10,"438795":60,"13758":60,"22714":25,"26271":15,"438283":25,"19376":30,"17816":20,"14063":60,"441100":30,"440815":50},{"18508":10,"12737":10,"17124":5,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19376":35,"17816":20,"14063":60,"441100":35,"440815":50},{"18508":17,"15703":24,"17124":30,"440202":5,"438795":60,"13758":21,"22714":25,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60},{"18508":17,"15703":6,"440202":15,"438795":60,"13758":43,"22714":25,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60,"441100":24},{"18508":17,"438795":60,"13758":54,"22714":25,"26271":22,"438283":25,"17816":21,"21935":59,"14063":60,"441100":36},{"18508":17,"438795":60,"13758":54,"22714":25,"26271":15,"438283":25,"19376":5,"17816":20,"21935":58,"14063":60,"441100":37},{"18508":17,"438795":60,"13758":59,"22714":24,"26271":10,"438283":25,"19376":7,"17816":20,"21935":56,"14063":60,"441100":37},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":15,"438283":25,"19376":10,"17816":20,"21935":47,"14063":60,"441100":36},{"18508":17,"438795":60,"13758":60,"22714":24,"26271":14,"438283":25,"19376":12,"17816":20,"21935":45,"14063":60,"441100":37},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19376":14,"17816":21,"21935":45,"14063":60,"441100":36},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":22,"438283":25,"19376":17,"17816":20,"21935":30,"14063":60,"441100":37},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19376":20,"17816":20,"21935":37,"14063":60,"441100":36},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":13,"438283":25,"19376":25,"17816":20,"21935":27,"14063":60,"441100":36},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19376":29,"17816":20,"21935":24,"14063":60,"441100":36},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":18,"438283":24,"19376":35,"17816":22,"21935":7,"14063":60,"441100":37},{"18508":17,"15703":18,"440202":5,"438795":60,"13758":13,"22714":25,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60,"441100":32,"440815":50},{"18508":17,"438795":60,"13758":41,"22714":25,"26271":22,"438283":25,"17816":20,"21935":57,"14063":60,"441100":36,"440815":50},{"18508":17,"438795":60,"13758":54,"22714":25,"26271":10,"438283":25,"17816":21,"21935":57,"14063":60,"441100":36,"440815":50},{"18508":17,"438795":60,"13758":55,"22714":24,"26271":12,"438283":25,"19376":5,"17816":20,"21935":48,"14063":60,"441100":37,"440815":50},{"18508":17,"438795":60,"13758":59,"22714":24,"26271":10,"438283":25,"19376":7,"17816":20,"21935":44,"14063":60,"441100":37,"440815":50},{"18508":17,"438795":60,"13758":60,"22714":24,"26271":11,"438283":25,"19376":10,"17816":20,"21935":38,"14063":60,"441100":37,"440815":50},{"18508":17,"438795":60,"13758":60,"22714":24,"26271":10,"438283":25,"19376":12,"17816":20,"21935":36,"14063":60,"441100":37,"440815":50},{"18508":17,"438795":60,"13758":59,"22714":24,"26271":10,"438283":25,"19376":15,"17816":20,"21935":32,"14063":60,"441100":37,"440815":50},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19376":17,"17816":21,"21935":28,"14063":60,"441100":36,"440815":50},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":16,"438283":25,"19376":21,"17816":20,"21935":17,"14063":60,"441100":37,"440815":50},{"18508":17,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19376":25,"17816":20,"21935":17,"14063":60,"441100":36,"440815":50},{"18508":17,"438795":60,"13758":60,"22714":24,"26271":15,"438283":25,"19376":30,"17816":21,"21935":5,"14063":60,"441100":37,"440815":50},{"18508":17,"438795":60,"13758":60,"22714":24,"26271":13,"438283":24,"19376":35,"17816":20,"14063":60,"441100":38,"440815":50}],"2":[{"18508":10,"12737":10,"17124":5,"438795":30,"22714":25,"26271":25,"438283":25,"19374":60,"19375":60,"19379":5,"17816":50,"14063":25},{"18508":20,"438795":60,"13758":15,"22714":20,"26271":10,"438283":25,"19374":60,"19375":60,"19380":5,"17816":20,"14063":35},{"18508":20,"438795":60,"13758":15,"22714":25,"26271":10,"438283":25,"19374":60,"19375":60,"19376":5,"17816":20,"14063":30},{"18508":20,"438795":60,"13758":10,"22714":25,"26271":15,"438283":25,"19374":20,"19375":60,"19379":5,"21880":20,"19376":10,"17816":20,"14063":30},{"18508":20,"438795":60,"13758":10,"22714":25,"26271":20,"438283":25,"19374":25,"19375":60,"19380":15,"21880":5,"19376":15,"17816":20,"14063":25},{"18508":20,"438795":60,"13758":5,"22714":25,"26271":10,"438283":25,"19374":35,"19375":60,"21880":5,"19376":20,"17816":20,"14063":40},{"18508":20,"438795":60,"13758":10,"22714":25,"26271":10,"438283":25,"19374":25,"19375":60,"19380":10,"21880":5,"19376":20,"17816":20,"14063":35},{"18508":20,"438795":60,"13758":20,"22714":20,"26271":15,"438283":25,"19374":35,"19375":60,"21880":5,"19376":20,"17816":20,"14063":25},{"18508":20,"438795":60,"13758":25,"22714":15,"26271":10,"438283":25,"19374":35,"19375":60,"21880":5,"19376":20,"17816":20,"14063":30},{"18508":20,"15703":5,"438795":60,"13758":5,"22714":10,"26271":15,"438283":25,"19374":20,"19375":60,"19380":10,"19376":30,"17816":20,"21935":10,"14063":30},{"18508":20,"438795":60,"13758":5,"22714":10,"26271":20,"438283":25,"19374":15,"19375":60,"19380":10,"19376":35,"17816":20,"14063":40},{"18508":20,"438795":60,"13758":5,"22714":10,"26271":20,"438283":25,"19374":20,"19375":60,"19376":40,"17816":20,"14063":40},{"18508":20,"438795":60,"13758":20,"22714":20,"26271":10,"438283":25,"19374":5,"19375":60,"21880":10,"19376":40,"17816":20,"14063":30},{"18508":17,"440202":5,"438795":29,"22714":25,"26271":23,"438283":25,"19374":60,"19375":60,"19379":5,"17816":50,"14063":28},{"18508":17,"15703":5,"438795":60,"22714":25,"26271":19,"438283":25,"19374":58,"19375":60,"19376":6,"17816":22,"14063":33},{"18508":17,"438795":60,"13758":13,"22714":25,"26271":11,"438283":25,"19374":58,"19375":60,"19376":6,"17816":20,"14063":36},{"18508":17,"438795":60,"13758":11,"22714":25,"26271":12,"438283":25,"19374":51,"19375":60,"19376":12,"17816":20,"14063":37},{"18508":17,"438795":60,"13758":5,"22714":25,"26271":17,"438283":25,"19374":44,"19375":60,"19376":18,"17816":20,"14063":37},{"18508":17,"438795":60,"13758":5,"22714":25,"26271":16,"438283":24,"19374":41,"19375":60,"19376":21,"17816":21,"14063":38},{"18508":17,"438795":60,"13758":17,"22714":20,"26271":10,"438283":25,"19374":43,"19375":60,"19376":19,"17816":20,"14063":38},{"18508":17,"438795":60,"13758":5,"22714":19,"26271":18,"438283":25,"19374":29,"19375":60,"21880":5,"19376":25,"17816":20,"14063":41},{"18508":17,"438795":60,"13758":10,"22714":21,"26271":14,"438283":25,"19374":35,"19375":60,"19376":26,"17816":20,"14063":39},{"18508":17,"438795":60,"13758":11,"22714":24,"26271":10,"438283":25,"19374":23,"19375":60,"21880":6,"19376":29,"17816":20,"14063":40},{"18508":17,"438795":60,"13758":11,"22714":21,"26271":12,"438283":25,"19374":26,"19375":60,"19376":34,"17816":20,"14063":40},{"18508":17,"438795":60,"13758":7,"22714":23,"26271":13,"438283":25,"19374":19,"19375":60,"19376":40,"17816":20,"14063":41},{"18508":17,"438795":60,"13758":5,"22714":23,"26271":14,"438283":24,"19374":12,"19375":60,"19376":46,"17816":21,"14063":42}],"10":[{"18508":20,"17124":20,"438795":30,"13758":50,"22714":15,"26271":10,"438283":25,"19374":25,"19375":30,"19379":5,"21880":45,"13730":20},{"18508":20,"438795":60,"13758":55,"22714":15,"26271":10,"438283":25,"19374":10,"19375":40,"19379":10,"21880":45,"13730":20},{"18508":15,"12737":5,"438795":60,"13758":60,"22714":20,"26271":10,"438283":20,"19375":40,"19380":20,"21880":45,"13730":15,"17816":5},{"18508":20,"438795":60,"13758":55,"22714":15,"26271":10,"438283":25,"19375":50,"19380":5,"21880":45,"19376":5,"13730":20},{"18508":15,"12737":5,"438795":60,"13758":60,"22714":20,"26271":10,"438283":20,"19375":50,"19380":5,"21880":45,"19376":5,"13730":15,"17816":5},{"18508":20,"438795":60,"13758":55,"22714":25,"26271":10,"438283":15,"19375":50,"21880":45,"19376":10,"13730":20},{"18508":20,"438795":55,"13758":60,"22714":20,"26271":10,"438283":20,"19375":50,"21880":45,"19376":10,"13730":10,"17816":10},{"18508":20,"438795":55,"13758":60,"22714":25,"26271":10,"438283":15,"19375":40,"19380":10,"21880":40,"19376":15,"13730":20},{"18508":20,"438795":55,"13758":60,"22714":25,"26271":10,"438283":15,"19379":5,"19380":30,"21880":45,"19376":20,"13730":20},{"18508":20,"438795":55,"13758":60,"22714":25,"26271":10,"438283":15,"19375":5,"19380":25,"21880":45,"19376":25,"13730":20},{"18508":20,"17124":15,"438795":60,"13758":20,"22714":15,"26271":10,"438283":25,"19374":30,"19375":30,"21880":45,"17816":20,"440815":50},{"18508":20,"438795":60,"13758":30,"22714":15,"26271":10,"438283":25,"19375":50,"19379":5,"19380":5,"21880":45,"17816":20,"14063":10,"440815":50},{"18508":20,"438795":60,"13758":35,"22714":15,"26271":15,"438283":25,"19374":10,"19375":60,"21880":35,"19376":5,"17816":20,"440815":50},{"18508":20,"438795":60,"13758":30,"22714":20,"26271":10,"438283":25,"19375":50,"21880":45,"19376":10,"17816":20,"14063":5,"440815":50},{"18508":20,"438795":60,"13758":40,"22714":10,"26271":15,"438283":25,"19374":5,"19375":55,"19379":10,"21880":30,"19376":10,"17816":20,"440815":50},{"18508":15,"12737":5,"438795":60,"13758":45,"22714":15,"26271":10,"438283":25,"19375":50,"19380":20,"21880":30,"19376":10,"17816":20,"440815":50},{"18508":20,"438795":60,"13758":40,"22714":10,"26271":15,"438283":25,"19375":60,"19379":5,"21880":30,"19376":15,"17816":20,"440815":50},{"18508":15,"12737":5,"438795":60,"13758":45,"22714":15,"26271":10,"438283":25,"19375":60,"19380":5,"21880":30,"19376":15,"17816":20,"440815":50},{"18508":20,"438795":60,"13758":40,"22714":15,"26271":10,"438283":25,"19375":55,"19380":5,"21880":30,"19376":20,"17816":20,"440815":50},{"18508":20,"438795":55,"13758":45,"22714":15,"26271":10,"438283":25,"19374":5,"19375":50,"19380":5,"21880":25,"19376":25,"17816":20,"440815":50},{"18508":20,"438795":55,"13758":45,"22714":15,"26271":10,"438283":25,"19374":5,"19375":50,"21880":25,"19376":30,"17816":20,"440815":50},{"18508":20,"438795":60,"13758":40,"22714":15,"26271":10,"438283":25,"19375":30,"19380":5,"21880":35,"19376":35,"17816":20,"440815":50},{"18508":17,"17124":49,"13758":38,"22714":22,"26271":10,"438283":18,"19374":10,"19375":48,"21880":47,"13730":20},{"18508":17,"17124":16,"438795":50,"13758":46,"22714":21,"26271":10,"438283":19,"19374":12,"19375":46,"21880":47,"13730":20},{"18508":17,"438795":60,"13758":58,"22714":21,"26271":10,"438283":24,"19374":10,"19375":48,"21880":47,"13730":6,"17816":14},{"18508":17,"438795":60,"13758":60,"22714":15,"26271":12,"438283":25,"19375":56,"19380":5,"21880":45,"13730":6,"17816":14},{"18508":17,"438795":59,"13758":59,"22714":19,"26271":10,"438283":25,"19375":54,"21880":46,"19376":5,"13730":8,"17816":12},{"18508":17,"438795":60,"13758":60,"22714":15,"26271":12,"438283":25,"19375":50,"21880":47,"19376":7,"13730":6,"17816":14},{"18508":17,"438795":60,"13758":60,"22714":17,"26271":10,"438283":25,"19375":48,"21880":47,"19376":9,"13730":6,"17816":14},{"18508":17,"438795":60,"13758":60,"22714":16,"26271":10,"438283":25,"19375":43,"21880":47,"19376":13,"13730":9,"17816":12},{"18508":17,"438795":59,"13758":60,"22714":20,"26271":10,"438283":23,"19375":37,"21880":47,"19376":18,"13730":10,"17816":10},{"18508":17,"438795":60,"13758":60,"22714":14,"26271":11,"438283":25,"19375":38,"21880":43,"19376":22,"13730":20},{"18508":17,"438795":60,"13758":60,"22714":23,"26271":10,"438283":19,"19375":25,"21880":47,"19376":28,"13730":14,"17816":6},{"18508":17,"17124":58,"438795":11,"22714":21,"26271":10,"438283":20,"19374":43,"19375":14,"21880":47,"13730":14,"17816":6,"440815":50},{"18508":17,"17124":13,"438795":60,"13758":20,"22714":24,"26271":10,"438283":25,"19374":11,"19375":50,"21880":45,"17816":20,"440815":50},{"18508":17,"438795":60,"13758":32,"22714":16,"26271":10,"438283":25,"19374":7,"19375":60,"21880":41,"17816":20,"14063":12,"440815":50},{"18508":17,"438795":60,"13758":33,"22714":15,"26271":10,"438283":25,"19375":60,"21880":42,"19376":5,"17816":20,"14063":12,"440815":50},{"18508":17,"438795":60,"13758":38,"22714":12,"26271":13,"438283":25,"19374":9,"19375":60,"21880":33,"19376":8,"17816":20,"14063":7,"440815":50},{"18508":17,"438795":60,"13758":44,"22714":16,"26271":11,"438283":25,"19374":24,"19375":60,"21880":21,"19376":10,"17816":20,"440815":50},{"18508":17,"438795":60,"13758":46,"22714":15,"26271":10,"438283":25,"19374":26,"19375":60,"21880":18,"19376":12,"17816":20,"440815":50},{"18508":17,"438795":60,"13758":46,"22714":13,"26271":12,"438283":25,"19374":19,"19375":60,"21880":21,"19376":14,"17816":20,"440815":50},{"18508":17,"438795":60,"13758":44,"22714":17,"26271":10,"438283":25,"19374":13,"19375":60,"21880":23,"19376":17,"17816":20,"440815":50},{"18508":17,"438795":60,"13758":46,"22714":14,"26271":11,"438283":25,"19374":8,"19375":60,"21880":24,"19376":20,"17816":20,"440815":50},{"18508":17,"438795":60,"13758":45,"22714":14,"26271":13,"438283":24,"19374":5,"19375":57,"21880":24,"19376":25,"17816":20,"440815":50},{"18508":17,"438795":59,"13758":47,"22714":14,"26271":11,"438283":25,"19375":59,"21880":23,"19376":29,"17816":20,"440815":50},{"18508":17,"438795":60,"13758":46,"22714":22,"26271":10,"438283":19,"19375":52,"21880":23,"19376":35,"17816":20,"440815":50}],"3":[{"18508":20,"15703":15,"438795":60,"22714":20,"26271":20,"438283":25,"19374":5,"19375":35,"19380":5,"17816":40,"21935":55,"14063":60},{"18508":20,"15703":15,"438795":60,"13758":10,"22714":20,"26271":20,"438283":25,"19375":30,"21880":5,"19376":5,"17816":25,"21935":60,"14063":60},{"18508":20,"15703":10,"438795":60,"13758":25,"22714":25,"26271":25,"438283":25,"19375":30,"21880":5,"19376":5,"17816":25,"21935":45,"14063":60},{"18508":20,"438795":60,"13758":40,"22714":25,"26271":20,"438283":25,"19375":30,"21880":5,"19376":5,"17816":20,"21935":50,"14063":60},{"18508":15,"12737":5,"438795":60,"13758":50,"22714":10,"26271":20,"438283":25,"19375":30,"21880":5,"19376":5,"17816":20,"21935":55,"14063":60},{"18508":20,"438795":60,"13758":60,"22714":15,"26271":20,"438283":25,"19375":30,"21880":5,"19376":5,"17816":20,"21935":50,"14063":50},{"18508":20,"438795":60,"13758":40,"22714":25,"26271":20,"438283":25,"19374":10,"19375":15,"19376":15,"17816":20,"21935":50,"14063":60},{"18508":20,"438795":60,"13758":45,"22714":25,"26271":15,"438283":25,"19375":20,"19380":5,"19376":15,"17816":20,"21935":55,"14063":55},{"18508":20,"438795":60,"13758":50,"22714":15,"26271":25,"438283":25,"19375":20,"19380":5,"19376":15,"17816":20,"21935":45,"14063":60},{"18508":20,"438795":60,"13758":50,"22714":20,"26271":20,"438283":25,"19374":5,"19375":15,"19376":20,"17816":20,"21935":45,"14063":60},{"18508":20,"438795":60,"13758":60,"22714":15,"26271":15,"438283":25,"19375":15,"19380":5,"19376":20,"17816":20,"21935":45,"14063":60},{"18508":20,"438795":60,"13758":60,"22714":20,"26271":10,"438283":25,"19375":10,"19380":5,"19376":25,"17816":20,"21935":45,"14063":60},{"18508":20,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":30,"17816":20,"21935":50,"14063":55},{"18508":17,"15703":16,"438795":60,"22714":25,"26271":25,"438283":25,"19374":5,"19375":33,"19380":5,"17816":33,"21935":57,"14063":60},{"18508":17,"438795":60,"13758":26,"22714":25,"26271":25,"438283":25,"19374":5,"19375":32,"19380":6,"17816":23,"21935":60,"14063":57},{"18508":17,"438795":60,"13758":39,"22714":21,"26271":21,"438283":25,"19374":5,"19375":33,"19380":5,"17816":20,"21935":56,"14063":60},{"18508":17,"438795":60,"13758":40,"22714":25,"26271":15,"438283":25,"19375":32,"19380":5,"19376":5,"17816":20,"21935":59,"14063":59},{"18508":17,"438795":60,"13758":51,"22714":19,"26271":10,"438283":25,"19374":5,"19375":32,"19376":5,"17816":20,"21935":58,"14063":60},{"18508":17,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19374":5,"19375":32,"19376":5,"17816":20,"21935":54,"14063":60},{"18508":17,"438795":60,"13758":58,"22714":15,"26271":10,"438283":25,"19374":5,"19375":29,"19376":8,"17816":20,"21935":55,"14063":60},{"18508":17,"438795":60,"13758":59,"22714":18,"26271":11,"438283":25,"19375":26,"19380":5,"19376":10,"17816":20,"21935":53,"14063":59},{"18508":17,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19374":5,"19375":24,"19376":12,"17816":20,"21935":54,"14063":60},{"18508":17,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19374":5,"19375":19,"19376":16,"17816":20,"21935":54,"14063":60},{"18508":17,"438795":60,"13758":59,"22714":15,"26271":10,"438283":25,"19374":5,"19375":13,"19376":21,"17816":20,"21935":55,"14063":60},{"18508":17,"438795":60,"13758":56,"22714":11,"26271":19,"438283":25,"19374":5,"19375":6,"19376":27,"17816":20,"21935":52,"14063":60},{"18508":17,"438795":60,"13758":58,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":31,"17816":20,"21935":50,"14063":60}],"11":[{"18508":20,"15703":15,"17124":45,"438795":60,"13758":15,"22714":25,"26271":25,"438283":25,"19374":10,"19375":20,"21880":10,"17816":20,"21935":10,"14063":50},{"18508":20,"15703":15,"17124":10,"438795":60,"13758":40,"22714":25,"26271":25,"438283":25,"19374":10,"19375":20,"21880":10,"17816":20,"21935":20,"14063":60},{"18508":20,"438795":60,"13758":50,"22714":25,"26271":15,"438283":25,"19375":25,"19380":5,"21880":10,"17816":20,"21935":45,"14063":60},{"18508":20,"15703":5,"438795":60,"13758":55,"22714":25,"26271":25,"438283":25,"19375":30,"21880":5,"19376":5,"17816":20,"21935":30,"14063":60},{"18508":20,"438795":60,"13758":60,"22714":10,"26271":20,"438283":25,"19375":30,"21880":5,"19376":5,"17816":20,"21935":45,"14063":60},{"18508":15,"12737":5,"438795":60,"13758":60,"22714":20,"26271":25,"438283":25,"19375":25,"21880":5,"19376":10,"17816":20,"21935":35,"14063":60},{"18508":20,"15703":5,"438795":60,"13758":55,"22714":25,"26271":25,"438283":25,"19374":10,"19375":15,"19376":15,"17816":20,"21935":30,"14063":60},{"18508":20,"438795":60,"13758":60,"22714":25,"26271":20,"438283":25,"19375":20,"19380":5,"19376":15,"17816":20,"21935":35,"14063":60},{"18508":20,"438795":60,"13758":60,"22714":10,"26271":20,"438283":25,"19375":20,"19380":5,"19376":15,"17816":20,"21935":45,"14063":60},{"18508":20,"438795":60,"13758":60,"22714":15,"26271":15,"438283":25,"19375":15,"19380":5,"19376":20,"17816":20,"21935":45,"14063":60},{"18508":20,"438795":60,"13758":60,"22714":20,"26271":10,"438283":25,"19375":10,"19380":5,"19376":25,"17816":20,"21935":45,"14063":60},{"18508":20,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19375":5,"19380":5,"19376":30,"17816":20,"21935":40,"14063":60},{"18508":20,"15703":10,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19374":5,"19375":5,"19376":35,"17816":20,"21935":25,"14063":60},{"18508":20,"15703":10,"17124":5,"438795":60,"13758":10,"22714":25,"26271":25,"438283":25,"19374":10,"19375":5,"21880":20,"17816":20,"21935":40,"14063":60,"440815":50},{"18508":20,"15703":5,"438795":60,"13758":25,"22714":25,"26271":25,"438283":25,"19375":30,"21880":5,"19376":5,"17816":20,"21935":40,"14063":60,"440815":50},{"18508":20,"438795":60,"13758":35,"22714":10,"26271":15,"438283":25,"19375":30,"21880":5,"19376":5,"17816":20,"21935":60,"14063":55,"440815":50},{"18508":20,"438795":60,"13758":55,"22714":25,"26271":10,"438283":25,"19374":5,"19375":25,"21880":5,"19376":5,"17816":20,"21935":35,"14063":60,"440815":50},{"18508":20,"438795":60,"13758":50,"22714":15,"26271":15,"438283":25,"19375":25,"21880":5,"19376":10,"17816":20,"21935":40,"14063":60,"440815":50},{"18508":20,"438795":60,"13758":45,"22714":15,"26271":15,"438283":25,"19375":20,"19380":5,"19376":15,"17816":20,"21935":45,"14063":60,"440815":50},{"18508":20,"438795":60,"13758":55,"22714":20,"26271":25,"438283":25,"19375":20,"19379":5,"19376":15,"17816":20,"21935":25,"14063":60,"440815":50},{"18508":20,"438795":60,"13758":60,"22714":15,"26271":25,"438283":25,"19375":20,"19380":5,"19376":15,"17816":20,"21935":25,"14063":60,"440815":50},{"18508":20,"438795":60,"13758":55,"22714":25,"26271":20,"438283":25,"19374":5,"19375":15,"19376":20,"17816":20,"21935":25,"14063":60,"440815":50},{"18508":20,"438795":60,"13758":50,"22714":20,"26271":15,"438283":25,"19374":5,"19375":10,"19376":25,"17816":20,"21935":40,"14063":55,"440815":50},{"18508":20,"15703":5,"438795":60,"13758":50,"22714":15,"26271":25,"438283":25,"19374":5,"19375":5,"19376":30,"17816":20,"21935":25,"14063":60,"440815":50},{"18508":20,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19374":5,"19375":5,"19376":30,"17816":20,"21935":35,"14063":60,"440815":50},{"18508":20,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19375":5,"19380":5,"19376":35,"17816":20,"21935":40,"14063":45,"440815":50},{"18508":18,"15703":20,"17124":43,"438795":60,"13758":15,"22714":25,"26271":25,"438283":25,"19374":5,"19375":22,"21880":11,"17816":20,"21935":7,"14063":57},{"18508":17,"17124":16,"438795":60,"13758":41,"22714":24,"26271":24,"438283":25,"19374":5,"19375":31,"21880":5,"17816":20,"21935":33,"14063":60},{"18508":17,"438795":60,"13758":53,"22714":25,"26271":22,"438283":25,"19374":5,"19375":31,"21880":5,"17816":20,"21935":42,"14063":60},{"18508":17,"438795":60,"13758":56,"22714":24,"26271":24,"438283":25,"19374":7,"19375":30,"19376":5,"17816":20,"21935":39,"14063":60},{"18508":17,"438795":60,"13758":60,"22714":20,"26271":14,"438283":25,"19374":5,"19375":30,"19376":7,"17816":20,"21935":48,"14063":59},{"18508":17,"438795":60,"13758":58,"22714":24,"26271":12,"438283":25,"19374":5,"19375":25,"19376":11,"17816":20,"21935":48,"14063":60},{"18508":17,"438795":60,"13758":60,"22714":18,"26271":11,"438283":25,"19375":24,"19380":5,"19376":12,"17816":20,"21935":51,"14063":60},{"18508":17,"438795":60,"13758":58,"22714":25,"26271":17,"438283":25,"19374":5,"19375":19,"19376":16,"17816":20,"21935":43,"14063":60},{"18508":17,"438795":60,"13758":60,"22714":22,"26271":11,"438283":25,"19375":18,"19380":5,"19376":17,"17816":20,"21935":48,"14063":60},{"18508":17,"438795":60,"13758":59,"22714":25,"26271":17,"438283":25,"19374":5,"19375":12,"19376":22,"17816":20,"21935":42,"14063":60},{"18508":17,"438795":60,"13758":60,"22714":24,"26271":19,"438283":25,"19375":7,"19380":5,"19376":26,"17816":20,"21935":40,"14063":60},{"18508":17,"15703":10,"438795":60,"13758":60,"22714":25,"26271":14,"438283":25,"19374":5,"19375":5,"19376":31,"17816":20,"21935":31,"14063":60},{"18508":17,"15703":19,"438795":60,"13758":60,"22714":25,"26271":25,"438283":25,"19375":5,"19380":5,"19376":36,"17816":20,"21935":6,"14063":60},{"18508":17,"17124":13,"438795":60,"13758":13,"22714":25,"26271":24,"438283":25,"19374":5,"19375":31,"21880":5,"17816":20,"21935":44,"14063":60,"440815":50},{"18508":17,"438795":60,"13758":26,"22714":25,"26271":25,"438283":25,"19374":5,"19375":32,"19376":5,"17816":20,"21935":47,"14063":60,"440815":50},{"18508":17,"438795":60,"13758":37,"22714":16,"26271":10,"438283":25,"19374":5,"19375":32,"19376":5,"17816":20,"21935":58,"14063":60,"440815":50},{"18508":17,"438795":60,"13758":54,"22714":15,"26271":10,"438283":25,"19374":5,"19375":32,"19376":5,"17816":20,"21935":46,"14063":60,"440815":50},{"18508":17,"438795":59,"13758":60,"22714":15,"26271":10,"438283":25,"19374":5,"19375":30,"19376":7,"17816":20,"21935":42,"14063":60,"440815":50},{"18508":17,"438795":60,"13758":58,"22714":17,"26271":10,"438283":25,"19374":5,"19375":25,"19376":11,"17816":20,"21935":42,"14063":60,"440815":50},{"18508":17,"438795":60,"13758":59,"22714":14,"26271":12,"438283":25,"19374":5,"19375":23,"19376":13,"17816":20,"21935":41,"14063":60,"440815":50},{"18508":17,"438795":60,"13758":58,"22714":14,"26271":18,"438283":25,"19374":5,"19375":19,"19376":16,"17816":20,"21935":37,"14063":60,"440815":50},{"18508":17,"438795":60,"13758":58,"22714":10,"26271":16,"438283":25,"19374":5,"19375":17,"19376":18,"17816":20,"21935":41,"14063":60,"440815":50},{"18508":17,"438795":60,"13758":58,"22714":15,"26271":10,"438283":25,"19374":5,"19375":13,"19376":22,"17816":20,"21935":42,"14063":60,"440815":50},{"18508":17,"438795":60,"13758":60,"22714":15,"26271":13,"438283":25,"19375":7,"19380":5,"19376":26,"17816":20,"21935":40,"14063":59,"440815":50},{"18508":17,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":30,"17816":20,"21935":37,"14063":60,"440815":50},{"18508":17,"438795":60,"13758":59,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":36,"17816":20,"21935":29,"14063":60,"440815":50}],"4":[{"15211":30,"17776":20,"18508":60,"15703":5,"438795":60,"22714":15,"26271":15,"438283":25,"17816":20,"21935":10,"14063":60},{"15211":45,"17776":10,"18508":55,"438795":60,"13758":30,"22714":15,"26271":15,"438283":25,"17816":20,"14063":50},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":40,"22714":10,"26271":15,"438283":25,"17816":20,"14063":45},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"17816":20,"14063":20},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":55,"22714":20,"26271":10,"438283":25,"19376":5,"17816":20,"14063":20},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19376":5,"17816":20,"21935":15},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":55,"22714":15,"26271":10,"438283":25,"19376":10,"17816":20,"14063":15},{"15211":25,"17776":25,"18508":60,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19376":10,"17816":20,"14063":10},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":50,"22714":10,"26271":15,"438283":25,"19376":15,"17816":20,"14063":10},{"15211":50,"18508":60,"12737":5,"438795":60,"13758":50,"22714":10,"26271":15,"438283":25,"19376":20,"17816":20},{"15211":30,"17776":20,"18508":60,"438795":50,"13758":60,"22714":15,"26271":10,"438283":25,"19376":20,"17816":20},{"15211":52,"18508":60,"438795":60,"13758":5,"22714":24,"26271":20,"438283":25,"17816":20,"14063":60},{"15211":52,"18508":60,"438795":60,"13758":31,"22714":16,"26271":10,"438283":25,"17816":21,"14063":53},{"15211":52,"18508":60,"438795":60,"13758":44,"22714":12,"26271":13,"438283":25,"17816":20,"14063":42},{"15211":52,"18508":60,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"17816":20,"14063":27},{"15211":52,"18508":60,"438795":60,"13758":56,"22714":15,"26271":10,"438283":25,"19376":5,"17816":20,"14063":23},{"15211":52,"18508":60,"438795":60,"13758":59,"22714":15,"26271":10,"438283":25,"19376":7,"17816":20,"14063":17},{"15211":52,"18508":60,"438795":60,"13758":60,"22714":13,"26271":13,"438283":25,"19376":9,"17816":20,"14063":11},{"15211":52,"18508":60,"438795":60,"13758":60,"22714":15,"26271":11,"438283":24,"19376":11,"17816":20,"14063":9},{"15211":52,"18508":60,"438795":59,"13758":58,"22714":14,"26271":12,"438283":24,"19376":14,"17816":20,"14063":6},{"15211":52,"18508":60,"438795":60,"13758":51,"22714":16,"26271":10,"438283":25,"19376":20,"17816":21},{"15211":52,"18508":60,"438795":57,"13758":55,"22714":15,"26271":10,"438283":25,"19376":20,"17816":20}],"12":[{"15211":50,"18508":60,"12737":5,"438795":60,"13758":15,"22714":25,"26271":10,"438283":25,"17816":20,"14063":60},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":40,"22714":10,"26271":15,"438283":25,"17816":20,"14063":45},{"15211":45,"17776":5,"18508":60,"12737":5,"438795":60,"13758":55,"22714":10,"26271":15,"438283":25,"17816":20,"14063":30},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":55,"22714":20,"26271":10,"438283":25,"19376":5,"17816":20,"14063":20},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":50,"22714":15,"26271":10,"438283":25,"19376":10,"17816":20,"14063":20},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19376":10,"17816":20,"14063":10},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":50,"22714":10,"26271":15,"438283":25,"19376":15,"17816":20,"14063":10},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":55,"22714":10,"26271":15,"438283":25,"19376":15,"17816":20,"14063":5},{"15211":50,"18508":60,"12737":5,"438795":60,"13758":50,"22714":10,"26271":15,"438283":25,"19376":20,"17816":20},{"15211":30,"17776":20,"18508":60,"438795":50,"13758":60,"22714":15,"26271":10,"438283":25,"19376":20,"17816":20},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":15,"22714":25,"26271":20,"438283":25,"17816":20,"14063":35,"440815":50},{"15211":45,"17776":10,"18508":55,"438795":60,"13758":25,"22714":15,"26271":15,"438283":25,"19376":5,"17816":20,"21935":25,"440815":50},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":20,"22714":15,"26271":10,"438283":25,"19376":10,"17816":20,"21935":10,"14063":20,"440815":50},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":25,"22714":25,"26271":10,"438283":25,"19376":15,"17816":20,"14063":10,"440815":50},{"15211":25,"17776":25,"18508":60,"438795":60,"13758":30,"22714":10,"26271":15,"438283":25,"19376":15,"17816":20,"21935":10,"440815":50},{"15211":45,"17776":10,"18508":55,"438795":60,"13758":30,"22714":15,"26271":15,"438283":25,"19376":20,"17816":20,"440815":50},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":30,"22714":15,"26271":10,"438283":25,"19376":20,"17816":20,"14063":5,"440815":50},{"15211":30,"17776":20,"18508":60,"438795":60,"13758":25,"22714":10,"26271":15,"438283":25,"19376":25,"17816":20,"440815":50},{"15211":30,"17776":20,"18508":60,"438795":55,"13758":30,"22714":15,"26271":10,"438283":25,"19376":25,"17816":20,"440815":50},{"15211":52,"18508":60,"438795":60,"13758":14,"22714":17,"26271":10,"438283":25,"17816":20,"21935":7,"14063":60},{"15211":53,"18508":59,"438795":60,"13758":42,"22714":15,"26271":10,"438283":25,"17816":20,"14063":44},{"15211":52,"18508":60,"438795":60,"13758":56,"22714":15,"26271":10,"438283":25,"17816":20,"14063":32},{"15211":52,"18508":60,"438795":60,"13758":56,"22714":10,"26271":15,"438283":25,"19376":5,"17816":20,"14063":22},{"15211":52,"18508":60,"438795":60,"13758":59,"22714":14,"26271":11,"438283":25,"19376":8,"17816":21,"14063":14},{"15211":52,"18508":60,"438795":60,"13758":58,"22714":15,"26271":10,"438283":25,"19376":11,"17816":20,"14063":11},{"15211":52,"18508":60,"438795":59,"13758":59,"22714":15,"26271":10,"438283":25,"19376":13,"17816":20,"14063":7},{"15211":52,"18508":60,"438795":56,"13758":60,"22714":15,"26271":10,"438283":25,"19376":15,"17816":20,"14063":5},{"15211":52,"18508":60,"438795":60,"13758":51,"22714":14,"26271":12,"438283":25,"19376":20,"17816":20},{"15211":52,"18508":60,"438795":57,"13758":55,"22714":15,"26271":10,"438283":25,"19376":20,"17816":20},{"15211":52,"18508":60,"438795":60,"13758":15,"22714":16,"26271":11,"438283":25,"17816":20,"14063":52,"440815":50},{"15211":41,"17776":10,"18508":60,"438795":60,"13758":23,"22714":11,"26271":16,"438283":25,"19376":6,"17816":20,"14063":33,"440815":50},{"15211":52,"18508":60,"438795":60,"13758":24,"22714":10,"26271":15,"438283":25,"19376":10,"17816":20,"14063":27,"440815":50},{"15211":41,"17776":10,"18508":60,"438795":60,"13758":28,"22714":12,"26271":14,"438283":25,"19376":14,"17816":20,"14063":16,"440815":50},{"15211":41,"17776":10,"18508":60,"438795":60,"13758":30,"22714":12,"26271":13,"438283":25,"19376":17,"17816":20,"14063":10,"440815":50},{"15211":52,"18508":60,"438795":60,"13758":30,"22714":13,"26271":12,"438283":25,"19376":20,"17816":20,"14063":5,"440815":50},{"15211":52,"18508":60,"438795":60,"13758":31,"22714":12,"26271":13,"438283":25,"19376":22,"17816":20,"440815":50},{"15211":52,"18508":60,"438795":60,"13758":30,"22714":15,"26271":10,"438283":25,"19376":23,"17816":20,"440815":50}],"5":[{"15211":10,"18508":30,"15703":45,"438795":60,"13758":5,"22714":25,"26271":25,"438283":25,"17816":25,"21935":55,"14063":60},{"15211":10,"18508":30,"15703":25,"438795":60,"13758":30,"22714":20,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60},{"15211":10,"18508":30,"15703":15,"438795":60,"13758":45,"22714":15,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60},{"15211":10,"18508":30,"15703":5,"438795":60,"13758":60,"22714":25,"26271":15,"438283":25,"17816":20,"21935":60,"14063":60},{"15211":10,"18508":30,"15703":5,"438795":60,"13758":60,"22714":25,"26271":20,"438283":25,"19376":5,"17816":25,"21935":45,"14063":60},{"15211":10,"18508":30,"15703":5,"438795":60,"13758":60,"22714":15,"26271":20,"438283":25,"19376":5,"17816":20,"21935":55,"14063":60},{"15211":10,"18508":30,"438795":60,"13758":60,"22714":25,"26271":25,"438283":25,"19376":10,"17816":20,"21935":45,"14063":55},{"15211":5,"17776":5,"18508":30,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19376":10,"17816":20,"21935":60,"14063":60},{"15211":10,"18508":30,"438795":60,"13758":55,"22714":10,"26271":20,"438283":25,"19376":15,"17816":20,"21935":60,"14063":50},{"15211":10,"18508":30,"15703":5,"438795":60,"13758":60,"22714":15,"26271":15,"438283":25,"19376":15,"17816":20,"21935":45,"14063":60},{"15211":10,"18508":30,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19376":20,"17816":20,"21935":45,"14063":60},{"15211":10,"18508":30,"15703":5,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19376":25,"17816":20,"21935":35,"14063":60},{"15211":10,"18508":30,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19376":30,"17816":20,"21935":35,"14063":55},{"15211":6,"18508":35,"15703":41,"438795":60,"13758":5,"22714":24,"26271":25,"438283":25,"17816":24,"21935":60,"14063":60},{"15211":6,"18508":35,"15703":19,"438795":60,"13758":33,"22714":25,"26271":23,"438283":25,"17816":22,"21935":60,"14063":60},{"15211":6,"18508":35,"15703":6,"438795":60,"13758":47,"22714":25,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60},{"15211":6,"18508":35,"15703":13,"438795":60,"13758":60,"22714":11,"26271":18,"438283":25,"17816":20,"21935":60,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":58,"22714":20,"26271":19,"438283":25,"19376":5,"17816":20,"21935":60,"14063":58},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":10,"26271":22,"438283":25,"19376":7,"17816":20,"21935":58,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":12,"26271":15,"438283":25,"19376":9,"17816":20,"21935":60,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":12,"26271":14,"438283":25,"19376":11,"17816":20,"21935":58,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":12,"26271":13,"438283":25,"19376":13,"17816":20,"21935":56,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":11,"26271":14,"438283":25,"19376":17,"17816":20,"21935":50,"14063":60},{"15211":5,"18508":37,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19376":21,"17816":20,"21935":43,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":11,"26271":14,"438283":25,"19376":26,"17816":20,"21935":37,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":12,"26271":13,"438283":25,"19376":31,"17816":20,"21935":30,"14063":60}],"13":[{"15211":5,"18508":40,"15703":45,"17124":10,"438795":60,"13758":20,"22714":25,"26271":20,"438283":25,"17816":30,"21935":30,"14063":60},{"15211":10,"18508":30,"15703":30,"438795":60,"13758":45,"22714":25,"26271":15,"438283":25,"17816":20,"21935":50,"14063":60},{"15211":10,"18508":30,"438795":60,"13758":60,"22714":25,"26271":25,"438283":25,"17816":20,"21935":55,"14063":60},{"15211":10,"18508":30,"438795":60,"13758":60,"22714":10,"26271":25,"438283":25,"19376":5,"17816":25,"21935":55,"14063":60},{"15211":10,"18508":30,"438795":60,"13758":55,"22714":15,"26271":20,"438283":25,"19376":10,"17816":20,"21935":60,"14063":55},{"15211":5,"17776":5,"18508":30,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19376":10,"17816":20,"21935":60,"14063":60},{"15211":10,"18508":30,"438795":60,"13758":55,"22714":10,"26271":20,"438283":25,"19376":15,"17816":20,"21935":60,"14063":50},{"15211":10,"18508":30,"15703":5,"438795":60,"13758":60,"22714":15,"26271":15,"438283":25,"19376":15,"17816":20,"21935":45,"14063":60},{"15211":10,"18508":30,"438795":60,"13758":55,"22714":25,"26271":25,"438283":25,"19376":20,"17816":20,"21935":30,"14063":60},{"15211":10,"18508":30,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19376":20,"17816":20,"21935":45,"14063":60},{"15211":10,"18508":30,"15703":5,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19376":25,"17816":20,"21935":35,"14063":60},{"15211":10,"18508":30,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19376":30,"17816":20,"21935":35,"14063":55},{"15211":10,"18508":30,"438795":60,"13758":60,"22714":10,"26271":25,"438283":25,"19376":35,"17816":20,"21935":15,"14063":60},{"15211":10,"18508":30,"15703":30,"438795":60,"13758":15,"22714":25,"26271":15,"438283":25,"17816":20,"21935":60,"14063":60,"440815":50},{"15211":10,"18508":30,"15703":5,"438795":60,"13758":45,"22714":10,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60,"440815":50},{"15211":10,"18508":30,"438795":60,"13758":45,"22714":20,"26271":25,"438283":25,"19376":5,"17816":20,"21935":50,"14063":60,"440815":50},{"17776":10,"18508":30,"438795":60,"13758":55,"26271":10,"438283":25,"439249":15,"19376":5,"17816":20,"21935":50,"14063":60,"440815":50},{"15211":10,"18508":30,"438795":60,"13758":55,"26271":20,"438283":25,"439249":15,"19376":10,"17816":20,"21935":35,"14063":60,"440815":50},{"15211":10,"18508":30,"438795":60,"13758":50,"22714":20,"26271":10,"438283":25,"19376":15,"17816":20,"21935":45,"14063":60,"440815":50},{"15211":10,"18508":30,"438795":60,"13758":55,"22714":15,"438283":25,"439249":10,"19376":15,"17816":20,"21935":50,"14063":50,"440815":50},{"15211":10,"18508":30,"438795":60,"13758":50,"22714":25,"26271":20,"438283":25,"19376":20,"17816":20,"21935":30,"14063":55,"440815":50},{"15211":5,"17776":5,"18508":30,"438795":60,"13758":55,"22714":10,"26271":25,"438283":25,"19376":20,"17816":20,"21935":35,"14063":50,"440815":50},{"15211":10,"18508":30,"15703":5,"438795":60,"13758":50,"22714":15,"26271":10,"438283":25,"19376":25,"17816":20,"21935":30,"14063":60,"440815":50},{"15211":10,"18508":30,"438795":60,"13758":60,"26271":15,"438283":25,"439249":10,"19376":25,"17816":20,"21935":20,"14063":60,"440815":50},{"17776":10,"18508":30,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19376":30,"17816":20,"21935":25,"14063":50,"440815":50},{"15211":10,"18508":30,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19376":35,"17816":20,"21935":15,"14063":55,"440815":50},{"15211":5,"18508":37,"15703":6,"17124":17,"438795":60,"13758":20,"22714":25,"26271":25,"438283":25,"17816":22,"21935":60,"14063":60},{"15211":6,"18508":35,"15703":8,"438795":60,"13758":46,"22714":25,"26271":24,"438283":25,"17816":20,"21935":60,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":22,"26271":22,"438283":25,"17816":20,"21935":60,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":22,"26271":15,"438283":25,"19376":5,"17816":20,"21935":59,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":10,"26271":19,"438283":24,"19376":8,"17816":20,"21935":60,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":12,"26271":14,"438283":25,"19376":11,"17816":20,"21935":58,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":12,"26271":13,"438283":25,"19376":13,"17816":20,"21935":56,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":59,"22714":10,"26271":15,"438283":25,"19376":16,"17816":20,"21935":52,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":13,"26271":12,"438283":25,"19376":18,"17816":20,"21935":49,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":14,"26271":16,"438283":25,"19376":22,"17816":20,"21935":39,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":11,"26271":14,"438283":25,"19376":26,"17816":20,"21935":37,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":15,"26271":13,"438283":25,"19376":31,"17816":20,"21935":28,"14063":60},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":13,"26271":12,"438283":25,"19376":36,"17816":20,"21935":23,"14063":60},{"15211":6,"18508":35,"15703":17,"438795":60,"13758":18,"22714":25,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60,"440815":50},{"15211":6,"18508":35,"438795":60,"13758":46,"22714":15,"26271":25,"438283":25,"17816":20,"21935":60,"14063":60,"440815":50},{"15211":5,"17776":6,"18508":28,"438795":60,"13758":56,"26271":13,"438283":25,"439249":12,"17816":20,"21935":59,"14063":60,"440815":50},{"15211":6,"18508":35,"438795":60,"13758":50,"22714":11,"26271":14,"438283":25,"19376":8,"17816":20,"21935":58,"14063":60,"440815":50},{"15211":6,"18508":35,"438795":60,"13758":52,"22714":11,"26271":14,"438283":25,"19376":11,"17816":20,"21935":53,"14063":59,"440815":50},{"15211":6,"18508":35,"438795":60,"13758":53,"22714":12,"26271":13,"438283":25,"19376":14,"17816":22,"21935":46,"14063":60,"440815":50},{"15211":6,"18508":35,"438795":60,"13758":53,"22714":10,"26271":15,"438283":25,"19376":16,"17816":20,"21935":44,"14063":60,"440815":50},{"15211":6,"18508":35,"438795":60,"13758":54,"22714":13,"26271":12,"438283":25,"19376":18,"17816":20,"21935":41,"14063":60,"440815":50},{"15211":6,"18508":35,"438795":60,"13758":55,"22714":13,"26271":12,"438283":25,"19376":20,"17816":20,"21935":39,"14063":58,"440815":50},{"15211":6,"18508":35,"438795":60,"13758":57,"22714":10,"26271":15,"438283":25,"19376":23,"17816":20,"21935":35,"14063":55,"440815":50},{"15211":6,"18508":35,"438795":60,"13758":58,"22714":10,"26271":15,"438283":25,"19376":27,"17816":20,"21935":26,"14063":58,"440815":50},{"15211":6,"18508":35,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19376":31,"17816":20,"21935":22,"14063":54,"440815":50},{"15211":6,"18508":35,"438795":60,"13758":59,"22714":13,"26271":15,"438283":25,"19376":37,"17816":20,"21935":8,"14063":59,"440815":50}],"6":[{"15211":5,"18508":60,"15703":5,"438795":60,"22714":25,"26271":25,"438283":25,"19374":5,"19375":50,"19379":5,"17816":35,"14063":40},{"15211":5,"18508":50,"438795":60,"13758":5,"22714":20,"26271":10,"438283":25,"19375":60,"19380":5,"19376":5,"17816":20,"21935":10,"14063":60},{"15211":5,"18508":55,"438795":60,"13758":35,"22714":15,"26271":10,"438283":25,"19374":5,"19375":55,"19380":5,"17816":20,"14063":50},{"15211":5,"18508":45,"438795":60,"13758":20,"22714":10,"26271":15,"438283":25,"19374":5,"19375":60,"19376":10,"17816":20,"14063":60},{"15211":5,"18508":40,"438795":60,"13758":15,"22714":10,"26271":15,"438283":25,"19375":55,"21880":5,"19376":15,"17816":20,"21935":5,"14063":60},{"15211":10,"18508":30,"438795":60,"13758":10,"22714":10,"26271":15,"438283":25,"19374":5,"19375":55,"19376":20,"17816":20,"21935":10,"14063":60},{"15211":5,"18508":50,"438795":60,"13758":5,"22714":10,"26271":25,"438283":25,"19374":5,"19375":35,"19376":25,"17816":20,"21935":5,"14063":60},{"15211":5,"18508":40,"438795":60,"13758":10,"22714":10,"26271":15,"438283":25,"19374":5,"19375":45,"19376":25,"17816":20,"21935":10,"14063":60},{"15211":5,"18508":50,"438795":60,"13758":20,"22714":20,"26271":10,"438283":25,"19374":5,"19375":35,"19376":25,"17816":20,"14063":60},{"15211":5,"18508":45,"438795":60,"13758":30,"22714":15,"26271":10,"438283":25,"19374":5,"19375":40,"19376":25,"17816":20,"14063":55},{"15211":5,"18508":60,"438795":60,"13758":45,"22714":10,"26271":15,"438283":25,"19375":25,"19380":5,"19376":25,"17816":20,"14063":40},{"15211":5,"18508":40,"438795":60,"13758":40,"22714":15,"26271":10,"438283":25,"19375":40,"19380":5,"19376":30,"17816":20,"14063":45},{"15211":5,"18508":50,"438795":60,"13758":30,"22714":10,"26271":15,"438283":25,"19374":5,"19375":20,"19376":40,"17816":20,"14063":50},{"15211":5,"18508":60,"15703":5,"438795":60,"22714":25,"26271":25,"438283":25,"19374":6,"19375":48,"19379":5,"17816":33,"14063":43},{"15211":5,"18508":50,"438795":60,"13758":6,"22714":15,"26271":10,"438283":25,"19374":5,"19375":59,"19376":5,"17816":20,"21935":14,"14063":60},{"15211":5,"18508":50,"438795":60,"13758":21,"22714":19,"26271":10,"438283":25,"19374":5,"19375":59,"19376":5,"17816":20,"14063":60},{"15211":5,"18508":50,"438795":60,"13758":25,"22714":15,"26271":10,"438283":25,"19374":5,"19375":54,"19376":9,"17816":20,"14063":60},{"15211":5,"18508":40,"438795":60,"13758":18,"22714":24,"26271":10,"438283":25,"19374":5,"19375":57,"19376":15,"17816":20,"14063":59},{"15211":5,"18508":37,"438795":60,"13758":25,"22714":15,"26271":10,"438283":25,"19374":5,"19375":60,"19376":15,"17816":20,"14063":60},{"15211":5,"18508":52,"438795":60,"13758":21,"22714":18,"26271":11,"438283":25,"19374":5,"19375":39,"19376":20,"17816":20,"14063":60},{"15211":5,"18508":42,"438795":60,"13758":26,"22714":15,"26271":12,"438283":25,"19374":5,"19375":49,"19376":20,"17816":20,"14063":57},{"15211":5,"18508":37,"438795":60,"13758":26,"22714":17,"26271":10,"438283":24,"19374":5,"19375":52,"19376":22,"17816":20,"14063":58},{"15211":5,"18508":38,"438795":60,"13758":26,"22714":15,"26271":11,"438283":25,"19374":5,"19375":46,"19376":26,"17816":20,"14063":58},{"15211":5,"18508":37,"438795":60,"13758":25,"22714":15,"26271":11,"438283":25,"19374":5,"19375":41,"19376":31,"17816":20,"14063":59},{"15211":5,"18508":43,"438795":60,"13758":25,"22714":15,"26271":10,"438283":25,"19374":5,"19375":29,"19376":36,"17816":20,"14063":60},{"15211":5,"18508":39,"438795":60,"13758":23,"22714":13,"26271":14,"438283":25,"19374":5,"19375":26,"19376":42,"17816":20,"14063":59}],"14":[{"15211":15,"18508":60,"17124":15,"438795":60,"13758":10,"22714":25,"26271":25,"438283":25,"19374":10,"19375":15,"21880":15,"17816":20,"14063":30},{"15211":5,"18508":60,"438795":60,"13758":35,"22714":20,"26271":15,"438283":25,"19374":5,"19375":50,"19380":5,"17816":20,"14063":40},{"15211":5,"18508":60,"438795":60,"13758":35,"22714":25,"26271":10,"438283":25,"19374":5,"19375":50,"19376":5,"17816":20,"14063":40},{"15211":5,"18508":60,"438795":60,"13758":50,"22714":15,"26271":10,"438283":25,"19374":5,"19375":50,"19376":5,"17816":20,"14063":35},{"15211":5,"18508":50,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19374":5,"19375":60,"19376":5,"17816":20,"14063":25},{"15211":5,"18508":55,"438795":60,"13758":40,"22714":15,"26271":10,"438283":25,"19375":40,"21880":5,"19376":15,"17816":20,"14063":45},{"15211":5,"18508":50,"438795":60,"13758":45,"22714":10,"26271":15,"438283":25,"19375":45,"21880":5,"19376":15,"17816":20,"14063":40},{"17776":5,"18508":60,"438795":60,"13758":40,"22714":10,"26271":15,"438283":25,"19375":30,"19380":5,"19376":20,"17816":20,"14063":45},{"15211":5,"18508":40,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19375":55,"21880":5,"19376":15,"17816":20,"14063":20},{"15211":5,"18508":55,"438795":60,"13758":45,"22714":10,"26271":20,"438283":25,"19374":5,"19375":30,"19376":25,"17816":20,"14063":35},{"15211":5,"18508":55,"438795":60,"13758":60,"22714":25,"26271":10,"438283":25,"19374":5,"19375":30,"19376":25,"17816":20,"14063":20},{"15211":5,"18508":45,"438795":60,"13758":55,"22714":10,"26271":15,"438283":25,"19375":35,"19380":5,"19376":30,"17816":20,"14063":30},{"15211":5,"18508":60,"438795":60,"13758":45,"22714":10,"26271":15,"438283":25,"19374":5,"21880":5,"19376":40,"17816":20,"14063":40},{"15211":5,"18508":60,"438795":60,"13758":5,"22714":10,"26271":15,"438283":25,"19375":50,"19379":5,"19380":5,"17816":20,"14063":60,"440815":50},{"15211":5,"18508":60,"438795":60,"13758":20,"22714":10,"26271":15,"438283":25,"19374":5,"19375":50,"19376":5,"17816":20,"21935":5,"14063":40,"440815":50},{"15211":5,"18508":60,"438795":60,"13758":20,"22714":15,"26271":15,"438283":25,"19374":5,"19375":45,"19376":10,"17816":20,"14063":40,"440815":50},{"15211":10,"18508":50,"438795":60,"13758":20,"22714":20,"26271":10,"438283":25,"19375":40,"19380":5,"19376":15,"17816":20,"14063":45,"440815":50},{"15211":10,"18508":40,"438795":60,"13758":30,"22714":15,"26271":10,"438283":25,"19374":5,"19375":45,"19380":5,"19376":15,"17816":20,"14063":40,"440815":50},{"15211":5,"18508":60,"438795":60,"13758":15,"22714":25,"26271":15,"438283":25,"19374":5,"19375":25,"19376":25,"17816":20,"14063":40,"440815":50},{"15211":5,"18508":50,"438795":60,"13758":20,"22714":20,"26271":15,"438283":25,"19374":5,"19375":35,"19376":25,"17816":20,"14063":40,"440815":50},{"15211":5,"18508":45,"438795":60,"13758":25,"22714":15,"26271":10,"438283":25,"19374":5,"19375":40,"19376":25,"17816":20,"14063":45,"440815":50},{"15211":5,"18508":40,"438795":60,"13758":30,"22714":15,"26271":10,"438283":25,"19375":45,"19380":5,"19376":25,"17816":20,"14063":40,"440815":50},{"15211":5,"18508":60,"438795":60,"13758":45,"22714":10,"26271":15,"438283":25,"19375":25,"19380":5,"19376":25,"17816":20,"14063":25,"440815":50},{"15211":5,"18508":60,"438795":60,"13758":45,"22714":15,"26271":10,"438283":25,"19374":5,"19375":20,"19376":30,"17816":20,"14063":25,"440815":50},{"15211":10,"18508":50,"438795":60,"13758":15,"22714":25,"26271":10,"438283":25,"19374":5,"19375":5,"19376":45,"17816":20,"14063":45,"440815":50},{"15211":5,"18508":55,"438795":60,"13758":45,"22714":10,"26271":20,"438283":25,"19375":10,"21880":5,"19376":40,"17816":20,"14063":20,"440815":50},{"15211":18,"18508":60,"17124":10,"438795":60,"13758":8,"22714":24,"26271":11,"438283":25,"19374":5,"19375":9,"21880":20,"17816":20,"14063":54},{"15211":6,"18508":60,"438795":60,"13758":35,"22714":21,"26271":10,"438283":25,"19374":5,"19375":48,"19380":5,"17816":20,"14063":46},{"15211":5,"18508":59,"438795":60,"13758":33,"22714":16,"26271":10,"438283":25,"19375":46,"21880":6,"19376":5,"17816":20,"14063":52},{"15211":5,"18508":56,"438795":60,"13758":41,"22714":13,"26271":12,"438283":25,"19374":5,"19375":49,"19376":8,"17816":20,"14063":45},{"15211":5,"18508":59,"438795":60,"13758":39,"22714":19,"26271":10,"438283":25,"19374":5,"19375":40,"19376":13,"17816":20,"14063":44},{"15211":5,"18508":58,"438795":60,"13758":45,"22714":16,"26271":10,"438283":25,"19374":5,"19375":40,"19376":14,"17816":20,"14063":41},{"15211":5,"18508":57,"438795":60,"13758":43,"22714":16,"26271":10,"438283":25,"19374":5,"19375":38,"19376":17,"17816":20,"14063":42},{"15211":5,"18508":56,"438795":60,"13758":44,"22714":16,"26271":10,"438283":25,"19374":5,"19375":36,"19376":19,"17816":20,"14063":42},{"15211":5,"18508":57,"438795":60,"13758":51,"22714":10,"26271":16,"438283":25,"19374":5,"19375":35,"19376":19,"17816":20,"14063":34},{"15211":5,"18508":55,"438795":60,"13758":45,"22714":13,"26271":15,"438283":25,"19374":5,"19375":30,"19376":25,"17816":20,"14063":38},{"15211":5,"18508":57,"438795":60,"13758":45,"22714":17,"26271":12,"438283":25,"19374":5,"19375":22,"19376":30,"17816":20,"14063":38},{"15211":5,"18508":60,"438795":60,"13758":41,"22714":15,"26271":10,"438283":25,"19374":5,"19375":12,"19376":36,"17816":20,"14063":45},{"15211":5,"18508":59,"438795":60,"13758":43,"22714":15,"26271":10,"438283":25,"19374":5,"19375":7,"19376":41,"17816":20,"14063":43},{"15211":5,"18508":60,"438795":60,"13758":7,"22714":15,"26271":11,"438283":25,"19374":6,"19375":48,"19380":5,"17816":20,"14063":60,"440815":50},{"15211":5,"18508":59,"438795":60,"13758":9,"22714":14,"26271":11,"438283":25,"19374":5,"19375":45,"19376":9,"17816":20,"14063":59,"440815":50},{"15211":5,"18508":57,"438795":60,"13758":8,"22714":14,"26271":11,"438283":25,"19374":5,"19375":41,"19376":14,"17816":20,"14063":60,"440815":50},{"15211":5,"18508":55,"438795":60,"13758":10,"22714":18,"26271":12,"438283":25,"19374":5,"19375":37,"19376":19,"17816":20,"14063":54,"440815":50},{"15211":5,"18508":60,"438795":60,"13758":7,"22714":15,"26271":11,"438283":25,"19374":5,"19375":26,"19376":24,"17816":20,"14063":60,"440815":50},{"15211":5,"18508":54,"438795":60,"13758":13,"22714":17,"26271":10,"438283":25,"19374":5,"19375":31,"19376":25,"17816":20,"14063":54,"440815":50},{"15211":5,"18508":60,"438795":60,"13758":9,"22714":13,"26271":12,"438283":25,"19374":5,"19375":20,"19376":29,"17816":20,"14063":59,"440815":50},{"15211":5,"18508":59,"438795":60,"13758":10,"22714":15,"26271":10,"438283":25,"19374":5,"19375":19,"19376":31,"17816":20,"14063":58,"440815":50},{"15211":5,"18508":55,"438795":60,"13758":13,"22714":15,"26271":10,"438283":25,"19374":5,"19375":22,"19376":32,"17816":20,"14063":55,"440815":50},{"15211":5,"18508":53,"438795":60,"13758":16,"22714":15,"26271":10,"438283":25,"19374":5,"19375":20,"19376":35,"17816":20,"14063":53,"440815":50},{"15211":5,"18508":57,"438795":60,"13758":16,"22714":15,"26271":10,"438283":25,"19374":5,"19375":10,"19376":40,"17816":20,"14063":53,"440815":50},{"15211":5,"18508":55,"438795":60,"13758":15,"22714":15,"26271":10,"438283":25,"19374":5,"19375":6,"19376":45,"17816":20,"14063":54,"440815":50},{"15211":5,"18508":52,"438795":60,"13758":22,"22714":15,"26271":10,"438283":25,"19374":5,"19375":6,"19376":48,"17816":20,"14063":47,"440815":50}],"7":[{"15211":5,"18508":20,"15703":40,"438795":60,"22714":25,"26271":25,"438283":25,"19374":5,"19375":15,"21880":5,"17816":25,"21935":50,"14063":60},{"15211":5,"18508":20,"15703":30,"438795":60,"13758":10,"22714":15,"26271":25,"438283":25,"19375":15,"21880":5,"19376":5,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":40,"22714":20,"26271":25,"438283":25,"19375":15,"19380":5,"21880":5,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":55,"22714":10,"26271":20,"438283":25,"19375":15,"19380":5,"21880":5,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":40,"22714":20,"26271":25,"438283":25,"19374":5,"19375":10,"19376":10,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":50,"22714":25,"26271":25,"438283":25,"19374":5,"19375":10,"19376":10,"17816":20,"21935":50,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":55,"22714":25,"26271":15,"438283":25,"19375":10,"19380":5,"19376":10,"17816":20,"21935":55,"14063":60},{"15211":5,"18508":20,"15703":5,"438795":60,"13758":60,"22714":20,"26271":10,"438283":25,"19374":5,"19375":10,"19376":10,"17816":20,"21935":55,"14063":60},{"15211":5,"18508":20,"15703":10,"438795":60,"13758":55,"22714":25,"26271":10,"438283":25,"19374":5,"19375":5,"19376":15,"17816":20,"21935":50,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":15,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"15703":5,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19374":5,"19375":5,"19376":20,"17816":20,"21935":50,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":25,"17816":20,"21935":45,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":15,"26271":15,"438283":25,"19375":5,"19380":5,"19376":30,"17816":20,"21935":35,"14063":60},{"15211":5,"18508":20,"15703":35,"438795":60,"22714":24,"26271":24,"438283":25,"19374":6,"19375":15,"19379":5,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"15703":8,"438795":60,"13758":28,"22714":23,"26271":25,"438283":25,"19374":5,"19375":17,"19380":5,"17816":21,"21935":60,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":42,"22714":24,"26271":23,"438283":25,"19374":5,"19375":17,"19380":5,"17816":20,"21935":58,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":44,"22714":22,"26271":24,"438283":25,"19374":6,"19375":15,"19376":5,"17816":20,"21935":59,"14063":58},{"15211":5,"18508":20,"438795":60,"13758":54,"22714":25,"26271":10,"438283":25,"19374":5,"19375":16,"19376":5,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":55,"22714":20,"26271":15,"438283":25,"19374":5,"19375":12,"19376":8,"17816":20,"21935":59,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":14,"26271":14,"438283":25,"19375":12,"19380":5,"19376":8,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":59,"22714":13,"26271":15,"438283":25,"19374":5,"19375":9,"19376":11,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":58,"22714":23,"26271":10,"438283":25,"19374":5,"19375":5,"19376":14,"17816":20,"21935":59,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":59,"22714":13,"26271":13,"438283":25,"19374":5,"19375":5,"19376":17,"17816":20,"21935":58,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":17,"26271":11,"438283":25,"19375":5,"19380":5,"19376":21,"17816":20,"21935":52,"14063":58},{"15211":5,"18508":20,"438795":60,"13758":59,"22714":13,"26271":13,"438283":25,"19374":5,"19375":5,"19376":26,"17816":20,"21935":45,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":17,"26271":10,"438283":25,"19374":5,"19375":5,"19376":31,"17816":20,"21935":37,"14063":60}],"15":[{"15211":5,"18508":20,"15703":30,"17124":35,"438795":60,"13758":15,"22714":25,"26271":25,"438283":25,"19374":5,"19375":15,"21880":5,"13730":10,"17816":10,"21935":20,"14063":50},{"15211":5,"18508":20,"15703":25,"17124":5,"438795":60,"13758":40,"22714":25,"26271":25,"438283":25,"19374":5,"19375":10,"19380":5,"21880":5,"17816":20,"21935":30,"14063":60},{"15211":5,"18508":20,"15703":5,"438795":60,"13758":55,"22714":20,"26271":25,"438283":25,"19374":5,"19375":15,"21880":5,"17816":20,"21935":45,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":55,"22714":25,"26271":10,"438283":25,"19375":10,"19379":5,"19380":5,"19376":5,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":55,"22714":25,"26271":25,"438283":25,"19374":5,"19375":10,"19376":10,"17816":20,"21935":50,"14063":55},{"15211":5,"18508":20,"15703":5,"438795":60,"13758":60,"22714":20,"26271":10,"438283":25,"19374":5,"19375":10,"19376":10,"17816":20,"21935":55,"14063":60},{"15211":5,"18508":20,"15703":10,"438795":60,"13758":55,"22714":25,"26271":10,"438283":25,"19374":5,"19375":5,"19376":15,"17816":20,"21935":50,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19374":5,"19375":5,"19376":15,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":15,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"15703":5,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19374":5,"19375":5,"19376":20,"17816":20,"21935":50,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":25,"17816":20,"21935":45,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":15,"26271":15,"438283":25,"19375":5,"19380":5,"19376":30,"17816":20,"21935":35,"14063":60},{"15211":5,"18508":20,"15703":5,"438795":60,"13758":60,"22714":20,"26271":10,"438283":25,"19374":5,"19375":5,"19376":35,"17816":20,"21935":25,"14063":60},{"15211":5,"18508":20,"15703":25,"438795":60,"13758":15,"22714":25,"26271":20,"438283":25,"19374":5,"19375":15,"21880":5,"17816":30,"21935":40,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":40,"22714":15,"26271":15,"438283":25,"19374":5,"19375":15,"21880":5,"17816":20,"21935":60,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":40,"22714":10,"26271":20,"438283":25,"19374":10,"19375":5,"19379":5,"19376":5,"17816":20,"21935":60,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":40,"22714":10,"26271":25,"438283":25,"19375":10,"19380":5,"19376":10,"17816":20,"21935":55,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":55,"22714":20,"26271":15,"438283":25,"19374":10,"19375":5,"19376":10,"17816":20,"21935":50,"14063":55,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":50,"22714":25,"26271":15,"438283":25,"19374":5,"19375":5,"19376":15,"17816":20,"21935":45,"14063":60,"440815":50},{"17776":5,"18508":20,"438795":60,"13758":55,"22714":25,"26271":10,"438283":25,"19375":5,"19380":5,"19376":15,"17816":20,"21935":45,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":15,"17816":20,"21935":60,"14063":45,"440815":50},{"15211":5,"18508":20,"15703":5,"438795":60,"13758":55,"22714":25,"26271":15,"438283":25,"19374":5,"19375":5,"19376":20,"17816":20,"21935":30,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":20,"17816":20,"21935":40,"14063":60,"440815":50},{"15211":5,"18508":20,"15703":5,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19375":5,"19380":5,"19376":25,"17816":20,"21935":30,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":30,"17816":20,"21935":30,"14063":55,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":15,"26271":10,"438283":25,"19374":5,"19375":5,"19376":35,"17816":20,"21935":20,"14063":60,"440815":50},{"15211":5,"18508":20,"15703":28,"17124":34,"438795":60,"13758":16,"22714":25,"26271":25,"438283":25,"19374":5,"19375":7,"21880":10,"17816":20,"21935":22,"14063":53},{"15211":5,"18508":20,"15703":7,"17124":5,"438795":60,"13758":42,"22714":25,"26271":25,"438283":25,"19374":5,"19375":13,"21880":6,"17816":20,"21935":45,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":54,"22714":20,"26271":17,"438283":25,"19374":5,"19375":13,"19380":8,"17816":20,"21935":58,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":57,"22714":24,"26271":14,"438283":25,"19374":5,"19375":16,"19376":5,"17816":20,"21935":56,"14063":59},{"15211":5,"18508":20,"438795":60,"13758":59,"22714":17,"26271":15,"438283":25,"19374":5,"19375":12,"19376":8,"17816":20,"21935":58,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":54,"22714":24,"26271":18,"438283":25,"19375":6,"19380":5,"19376":13,"17816":20,"21935":55,"14063":59},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":19,"26271":10,"438283":25,"19374":5,"19375":6,"19376":13,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":59,"22714":10,"26271":16,"438283":25,"19375":5,"19380":5,"19376":15,"17816":20,"21935":60,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":17,"17816":20,"21935":57,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":59,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":21,"17816":20,"21935":52,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":15,"26271":14,"438283":25,"19374":5,"19375":5,"19376":26,"17816":20,"21935":42,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":17,"26271":10,"438283":25,"19375":5,"19380":5,"19376":30,"17816":20,"21935":38,"14063":60},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":23,"26271":12,"438283":25,"19374":5,"19375":5,"19376":36,"17816":20,"21935":24,"14063":60},{"15211":5,"18508":20,"15703":19,"438795":60,"13758":14,"22714":25,"26271":25,"438283":25,"19374":5,"19375":13,"21880":6,"17816":21,"21935":48,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":27,"22714":25,"26271":19,"438283":25,"19374":5,"19375":16,"19376":5,"17816":20,"21935":60,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":41,"22714":23,"26271":11,"438283":25,"19374":5,"19375":16,"19376":5,"17816":20,"21935":58,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":56,"22714":15,"26271":10,"438283":25,"19374":5,"19375":16,"19376":5,"17816":20,"21935":53,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":11,"26271":18,"438283":25,"19374":5,"19375":12,"19376":8,"17816":20,"21935":47,"14063":59,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":54,"22714":10,"26271":15,"438283":25,"19374":6,"19375":5,"19376":13,"17816":20,"21935":54,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":59,"22714":12,"26271":19,"438283":25,"19374":5,"19375":5,"19376":14,"17816":20,"21935":46,"14063":59,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":59,"22714":10,"26271":15,"438283":25,"19374":5,"19375":5,"19376":16,"17816":20,"21935":48,"14063":59,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":13,"26271":12,"438283":25,"19374":5,"19375":5,"19376":18,"17816":20,"21935":45,"14063":59,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":21,"17816":20,"21935":39,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":15,"26271":11,"438283":25,"19375":5,"19380":5,"19376":26,"17816":20,"21935":32,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":60,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":30,"17816":20,"21935":26,"14063":60,"440815":50},{"15211":5,"18508":20,"438795":60,"13758":59,"22714":10,"26271":15,"438283":25,"19375":5,"19380":5,"19376":36,"17816":20,"21935":18,"14063":60,"440815":50}]};
+function scaledPlans(c,available){
+ const {n,rest}=c;if(n<8)return [];
+ const key=ACCENT_KEYS.reduce((s,k,i)=>has(c,k)?s+(1<<i):s,rest==='Корпоратив'?8:0);
+ const index=new Map(available.map(x=>[x.id,x])),out=[];
+ const pool=SHARE_PATTERNS[key],seen=new Set();
+ const max={app:1.45,sal:.75,hot:1.6,bake:has(c,'bake')?1.5:.72,side:.5};
+ const permitted=eligibleDesserts(c,available).length;
+ for(const pattern of pool){
+  const parts=Object.entries(pattern).map(([id,share])=>[index.get(id),n*share/100]);
+  if(parts.some(([x])=>!x))continue;
+  const random=sequence(13*n+key);
+  for(let j=0;j<(parts.every(([,q])=>Number.isInteger(q))?1:32);j++){
+   const qty={app:0,sal:0,hot:0,bake:0,side:0,dess:0},lines=[];
+   let w=0,rank=0;
+   for(const [it,exact] of parts){
+    const q=it.c==='dess'?Math.ceil(n/2):Math.min(foodLimit(it,n),Math.max(1,Math.floor(exact+(j?random():.5))));
+    qty[it.c]+=q;w+=q*it.w;
+    lines.push(pack(it,q,rest));rank+=(4-preference(it))*q/n;
+   }
+   if(w<740*n||w>800*n||Object.keys(max).some(g=>qty[g]<styleFloor(c,g)||qty[g]>Math.ceil(max[g]*n)))continue;
+   const tag=lines.map(l=>l.it.id+'x'+l.q).join(',');
+   if(seen.has(tag))continue;seen.add(tag);
+   const f=fold(lines);
+   if(f.e<c.target.kitchenFill*n-1e-8||qty.dess&&(!permitted||c.accents.length&&f.e-qty.dess>=c.target.kitchenFill*n))continue;
+   const title=titleRules(c,{lines,w});
+   if(title.variety||title.outside>1e-10||tableIssues(c,lines).length)continue;
+   const flat=rank*41+Math.abs(w/n-775)*1.2+65+lines.reduce((s,l)=>s+Math.max(0,l.q/n-.4)*85,0);
+   out.push({...f,lines,violation:0,flat});
+  }
+ }
+ return out;
+}
 function solve(c){
  if(!c.n||!validBudget(c))return {error:'Укажите число гостей от 1 до 500 и корректный диапазон: от ≤ до.'};
- const available=MENU.filter(x=>x.ab&&!x.manualOnly&&(!x.rest||x.rest.includes(c.rest))&&confirmed(x,c.rest));
- const barPlans=bars(c,new Map(available.map(x=>[x.id,x]))),foods=kitchenPlans(c,available);
- if(!barPlans.length||!foods.length)return {error:'Для подбора не хватает подтверждённых позиций. Добавьте их вручную.'};
+ const available=MENU.filter(x=>x.ab&&!x.manualOnly&&x.id!=='bar-home-w-750'&&
+  (!x.rest||x.rest.includes(c.rest))&&confirmed(x,c.rest));
+ if(!c.accents.length||c.rest==='Корпоратив'&&c.n>=4)available.push(...eligibleDesserts(c));
+ const compact=c.extended?null:bars(c,new Map(available.map(x=>[x.id,x])));
+ const full=fullService(c,available,compact?.[0]);
+ if(compact?.[0])full.push(compact[0]);
+ const foods=c.accents.length?kitchenPlans(c,available):balancedPlans(c,available);
+ foods.push(...scaledPlans(c,available));
+ if(!foods.length)return {error:'Для подбора не хватает подтверждённых позиций. Добавьте их вручную.'};
  const {n,target}=c,bound=budgetBounds(c),corp=c.rest==='Корпоратив';
+ // Keep full and compact services separate. Full-service portions are
+ // independent of the requested check, including on a high-budget draft.
+ // A premium food candidate must compete against equally feasible
+ // menu combinations containing the best-selling dishes.
+ for(const food of foods)if(!c.accents.length&&n>=8){
+  for(const cat of ['app','bake','sal']){
+   const choices=food.lines.filter(l=>l.it.c===cat);
+   if(!choices.some(l=>HALL_RANK[l.it.id]?.[0]==='A'))food.flat+=210;
+   if(cat==='sal'&&!choices.some(l=>HALL_RANK[l.it.id]?.[1]===0))food.flat+=35;
+  }
+ }
+ const fullFits=full.length&&foods.some(f=>f.violation<=1e-8&&full.some(b=>f.p+b.p<=bound.hi*n+1e-7&&f.k+b.k<=(f.p+b.p)*target.total+1e-7));
+ const options=fullFits?full:(compact??bars(c,new Map(available.map(x=>[x.id,x])))).concat(compactDrinks(c,available),full);
+ if(!options.length)return {error:'Не хватает подтверждённых напитков. Добавьте их вручную.'};
  let best=null;
  for(const food of foods){
   if(best?.tier<=1&&food.violation>1e-8)continue;
-  for(const bar of barPlans){
+  for(const bar of options){
    const total=food.p+bar.p,check=total/n;
    const extra=Math.max(0,check-bound.hi,bound.lo-check);
    const excess=Math.max(0,(food.k+bar.k-total*target.total)/n);
@@ -332,7 +710,7 @@ function solve(c){
  return {...best,limits:limits(best,c),weight:best.food.w/n,title:titleRules(c,best.food),knownTarget:positive(target.total),priceFallback:best.tier===1};
 }
 const accentSet=new Set();
-const typedConfig=()=>config(Number($('guests').value),$('high').value,$('restaurant').value,$('barMode').value,accentSet,$('low').value);
+const typedConfig=()=>({...config(Number($('guests').value),$('high').value,$('restaurant').value,$('barMode').value,accentSet,$('low').value),extended:$('extended').checked&&Number($('guests').value)>=8});
 const caption=({it,q})=>safe(it.n)+(it.c==='bar'&&it.ml?' · '+nf(it.ml,2)+' мл':it.w?' · '+nf(it.w,2)+' г':'');
 function sectionRows(lines,editable=false){
  return Object.entries(CAT).map(([key,title])=>{
@@ -342,7 +720,7 @@ function sectionRows(lines,editable=false){
  }).join('');
 }
 let latest=null,current=null,pick=null,dirty=false,addMode='catalog',customSeq=0;
-const proven=new Map(),fitsConfigKey=c=>JSON.stringify([c.n,c.rest,c.barMode,c.lo,c.hi,c.hasUpper,[...c.accents].sort()]);
+const proven=new Map(),fitsConfigKey=c=>JSON.stringify([c.n,c.rest,c.barMode,c.lo,c.hi,c.hasUpper,[...c.accents].sort(),!!c.extended]);
 const guestButtons=ready=>['copy','csv','print'].forEach(k=>$(k).disabled=!ready);
 function asGuest(c,r){
  const labels=Object.entries(CAT),lines=[...r.food.lines,...r.bar.lines].map(({it:{n,c,p,w,ml},q,p:sum})=>({it:{n,c,p,w,ml},q,p:sum}));
@@ -363,6 +741,10 @@ function guestHtml(g){
 function canSend(c,r){
  if(!r||r.error||!r.knownTarget||!c.n||!validBudget(c))return false;
  const f=r.food,b=r.bar,t=titleRules(c,f);
+ if(tableIssues(c,f.lines).length)return false;
+ if(!r.modified&&f.lines.some(l=>l.it.c==='dess'&&(!eligibleDesserts(c).some(it=>it.id===l.it.id)||l.q!==Math.ceil(c.n/2))))return false;
+ if(!r.modified&&c.accents.length&&f.lines.some(l=>l.it.c==='dess'&&(c.rest!=='Корпоратив'||f.e-l.e>=c.target.kitchenFill*c.n)))return false;
+ if(!r.modified&&(drinkAmounts(c,b.lines).over||f.lines.some(l=>l.q>foodLimit(l.it,c.n))))return false;
  if([...f.lines,...b.lines].some(l=>!confirmed(l.it,c.rest)||!Number.isInteger(l.q)||l.q<1||l.q>5000))return false;
  if(c.barMode==='dry'&&b.lines.some(l=>alcoholItem(l.it)))return false;
  if(f.w<740*c.n||f.w>800*c.n||t.outside>1e-10||t.variety)return false;
@@ -392,6 +774,7 @@ function advice(c,r){
    if(check(next,other))return 'Без акцентов кухни найден вариант за '+rub(other.total/c.n,2)+' на гостя. Нажмите «Сбалансированно» и укажите обе границы '+rub(next.hi)+'.'+hint;
   }
  }
+ if(c.n<=3&&!c.accents.length)return 'Полный набор на небольшую компанию не найден. Обсудите с гостем сокращённый состав. '+tableIssues(c,r.food.lines).join('. ');
  return 'Проверенный вариант не найден. Составьте смету вручную и проверьте нормы перед отправкой.';
 }
 function clearGuest(){
@@ -400,16 +783,22 @@ function clearGuest(){
 }
 function deficitPanel(c,f,b){
  const fillBox=(label,lines,target)=>{const actual=lines.e/c.n,need=Math.max(0,target*c.n-lines.e),unknown=lines.unknownE>0;return '<div class="fill-box"><span>'+label+'</span><b>'+nf(actual,2)+' / '+nf(target,2)+'</b><span class="legend">усл. порц. на гостя</span><p class="legend '+(need>1e-6?'need':'done')+'">'+(unknown?'По известным коэффициентам: ':'')+(need>1e-6?'Добрать '+nf(need,2)+' усл. порц. всего ('+nf(need/c.n,2)+' / гостя)':'Целевой коэффициент набран')+'</p></div>';};
- const category=['app','sal','hot','bake','side'].filter(k=>styleFloor(c,k)>0).map(k=>{const q=f.lines.filter(l=>l.it.c===k).reduce((a,l)=>a+l.q,0),min=styleFloor(c,k),need=Math.max(0,min-q);return '<div><span>'+CAT[k]+' '+nf(q)+' / '+nf(min)+'</span><strong class="'+(need?'need':'done')+'">'+(need?'Добрать '+nf(need)+' порц.':'Норма набрана')+'</strong></div>';}).join('');
+ const categories=c.accents.length?['app','sal','hot','bake','side']:['app','sal','hot','grill','bake',...(eligibleDesserts(c).length?['dess']:[])];
+ const category=c.accents.length?categories.filter(k=>styleFloor(c,k)>0).map(k=>{const q=f.lines.filter(l=>l.it.c===k).reduce((a,l)=>a+l.q,0),min=styleFloor(c,k),need=Math.max(0,min-q);return '<div><span>'+CAT[k]+' '+nf(q)+' / '+nf(min)+'</span><strong class="'+(need?'need':'done')+'">'+(need?'Добрать '+nf(need)+' порц.':'Норма набрана')+'</strong></div>';}).join(''):categories.map(k=>{
+  const part=f.lines.filter(l=>tableGroup(l.it)===k),qty=part.reduce((a,l)=>a+l.q,0);
+  const kinds=new Set(part.filter(l=>l.it.id!=='12737').map(l=>flavourName(l.it.n))).size;
+  const grams=part.reduce((a,l)=>a+l.w,0)/c.n;
+  return '<div><span>'+sharedLabels[k]+' · '+qty+' порц.</span><strong>'+kinds+' вид. · '+nf(grams,1)+' г/гость</strong></div>';
+ }).join('');
  const needWeight=Math.max(0,FOOD_MAX*c.n-f.w),bound=budgetBounds(c),budget=Math.max(0,bound.hi*c.n-f.p-b.p),shortBudget=Math.max(0,bound.lo*c.n-f.p-b.p);
- return '<p class="legend">Допустимый бюджет с учётом отклонения −1% / +5%: '+rub(bound.lo,2)+(c.hasUpper?'–'+rub(bound.hi,2):' и выше')+' / гость.</p><div class="fill-grid">'+fillBox('Кухня',f,c.target.kitchenFill)+fillBox('Бар',b,c.target.barFill)+'</div><p class="legend">'+(needWeight?'До ориентира 800 г: '+nf(needWeight/c.n,1)+' г/гость ('+nf(needWeight/1000,2)+' кг всего).':'Ориентир 800 г достигнут или превышен.')+(shortBudget?' До допустимой нижней границы: '+rub(shortBudget/c.n,2)+' / гость.':'')+(c.hasUpper?' Свободный бюджет до допустимой верхней границы: '+rub(budget/c.n)+' / гость.':' Без верхней границы.')+'</p>'+(category?'<div class="category-needs"><strong>Минимум по категориям</strong>'+category+'</div>':'');
+ return '<p class="legend">Допустимый бюджет с учётом отклонения −1% / +5%: '+rub(bound.lo,2)+(c.hasUpper?'–'+rub(bound.hi,2):' и выше')+' / гость.</p><div class="fill-grid">'+fillBox('Кухня',f,c.target.kitchenFill)+fillBox('Бар',b,c.target.barFill)+'</div><p class="legend">'+(needWeight?'До ориентира 800 г: '+nf(needWeight/c.n,1)+' г/гость ('+nf(needWeight/1000,2)+' кг всего).':'Ориентир 800 г достигнут или превышен.')+(shortBudget?' До допустимой нижней границы: '+rub(shortBudget/c.n,2)+' / гость.':'')+(c.hasUpper?' Свободный бюджет до допустимой верхней границы: '+rub(budget/c.n)+' / гость.':' Без верхней границы.')+'</p>'+(category?'<div class="category-needs"><strong>'+(c.accents.length?'Минимум по категориям':'Общий стол по категориям')+'</strong>'+category+'</div>':'');
 }
 function show(c,r,tip=''){
- $('status').textContent='';clearGuest();current=null;const banner=$('fitNotice');banner.hidden=true;banner.textContent='';
+ $('status').textContent='';clearGuest();current=null;const warning=$('portionWarning');warning.textContent=r.modified?volumeNote(c,r):'';warning.hidden=!warning.textContent;const banner=$('fitNotice');banner.hidden=true;banner.textContent='';
  if(r.error){banner.hidden=false;banner.textContent=r.error;$('summary').textContent='';$('order').textContent='';return;}
  const f=r.food,b=r.bar,ratio=(k,p)=>p?nf(k/p*100,1)+'%':'—';
  const stats=[[rub(r.total),'Вся смета'],[rub(r.total/c.n),'На гостя'],[nf(r.weight,1)+' г','Еды на гостя'],[nf(f.w/1000,2)+' кг','Вес еды']];
- let msg=[];
+ let msg=tableIssues(c,f.lines);
  const missing=(f.missing||0)+(b.missing||0);
  if((f.unknownE||0)+(b.unknownE||0))msg.push('Не подтверждён коэффициент части позиций. Наполняемость рассчитана не полностью.');
  const fill=(v,t)=>nf(v/c.n,2)+' из '+nf(t,2);
@@ -437,11 +826,14 @@ function show(c,r,tip=''){
  if(r.weight<740)msg.push('Минимум 740 г. Получилось '+nf(r.weight,1)+' г еды на гостя.');
  if(r.limits.kc>1e-7||r.limits.bc>1e-7||r.limits.tc>1e-7)msg.push('Себестоимость '+nf(100*(f.k+b.k)/r.total,3)+'% выше предела '+nf(100*c.target.total,2)+'%.');
  if(!r.knownTarget)msg.push('Целевой процент себестоимости для банкета не задан.');
+ if(!r.modified&&c.accents.length&&f.lines.some(l=>l.it.c==='dess')&&f.e<c.target.kitchenFill*c.n)msg.push('План кухни не достигнут даже с подходящим десертом.');
  const ready=canSend(c,r);
  if(!ready){banner.hidden=false;banner.innerHTML='<strong>Нет подтверждённой сметы в выбранном диапазоне</strong><br>'+msg.map(safe).join(' ')+(tip?'<br>'+safe(tip):'');}
  $('status').textContent=ready?'Готово: смету можно отправить гостю.':'Черновик: отправка гостю заблокирована до прохождения всех условий.';
  const costText=(k,p,miss)=>miss?'от '+rub(k,2)+' (неполная)':rub(k,2)+' · '+ratio(k,p);
- const detail='<div class="cost-panel"><strong>Расчётная себестоимость</strong><strong>'+costText(f.k+b.k,r.total,missing)+'</strong><span>Кухня</span><strong>'+costText(f.k,f.p,f.missing)+'</strong><span>Бар</span><strong>'+costText(b.k,b.p,b.missing)+'</strong><p class="legend">Кухня: техкарты и данные Mozg; бар: зимний файл и Mozg. Для корпоратива берётся максимальная подтверждённая с/с по четырём ресторанам. Целевой предел сырья: '+nf(c.target.total*100,1)+'%. Себестоимость не входит в гостевую смету.</p></div>';
+ const tableNote=c.accents.length?'':'<p class="legend"><strong>Состав стола.</strong> '+(eligibleDesserts(c).length?'Десерт выбирается по спросу и себестоимости.':'Нет подтверждённого популярного десерта в пределах целевой себестоимости. Десерт не включён.')+' Мангал и остальное горячее считаются раздельно.</p>';
+ const serviceLabel='<p class="legend">Напитки с учётом чая и кофе — '+nf(drinkAmounts(c,b.lines).total/c.n,1)+' мл на гостя.</p>';
+ const detail=serviceLabel+tableNote+'<div class="cost-panel"><strong>Расчётная себестоимость</strong><strong>'+costText(f.k+b.k,r.total,missing)+'</strong><span>Кухня</span><strong>'+costText(f.k,f.p,f.missing)+'</strong><span>Бар</span><strong>'+costText(b.k,b.p,b.missing)+'</strong><p class="legend">Кухня: техкарты и данные Mozg; бар: зимний файл и Mozg. Для корпоратива берётся максимальная подтверждённая с/с по четырём ресторанам. Целевой предел сырья: '+nf(c.target.total*100,1)+'%. Себестоимость не входит в гостевую смету.</p></div>';
  $('summary').innerHTML='<div class="metrics">'+stats.map(([v,k])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('')+'</div><p class="legend">Кухня '+rub(f.p)+' · Бар '+rub(b.p)+'</p>'+deficitPanel(c,f,b)+(title.shares.length?'<p class="legend">Акценты: <strong>'+nf(title.share*100,1)+'%</strong> веса еды. '+title.shares.map(o=>ACCENT_LABEL[o.key]+' '+nf(o.r*100,1)+'%').join(' · ')+'</p>':'')+detail+(ready?'<p class="message good">Подборка в допустимых пределах с сохранением целевой с/с и наполняемости.</p>':'');
  $('order').innerHTML=sectionRows([...f.lines,...b.lines],true);
  current={c,r};
@@ -491,7 +883,7 @@ function make(){
  },0));
 }
 function invalidate(){
- dirty=true;clearGuest();$('fitNotice').hidden=true;
+ dirty=true;clearGuest();$('fitNotice').hidden=true;$('portionWarning').hidden=true;
  if($('swapDialog').open)$('swapDialog').close();
  $('order').querySelectorAll('.swap-btn,[data-qty],[data-remove],[data-step]').forEach(x=>x.disabled=true);refreshAddOptions();
  $('status').textContent='Условия изменились. Нажмите «Подобрать банкет», чтобы обновить смету.';
@@ -544,7 +936,7 @@ function syncBudgetSlider(){
 function attach(){
  $('build').onclick=make;
  let priorBudget=null;
- for(const id of ['guests','barMode'])$(id).addEventListener('input',invalidate);
+ for(const id of ['guests','barMode','extended'])$(id).addEventListener('input',invalidate);
  $('restaurant').addEventListener('input',()=>{
   const corp=$('restaurant').value==='Корпоратив';$('corporateHint').hidden=!corp;
   if(corp){
