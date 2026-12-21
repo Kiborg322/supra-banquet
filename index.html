@@ -18,7 +18,7 @@
 <section class="box staff-settings"><h2>Условия банкета</h2><div class="fields">
 <label class="field"><span>Ресторан</span><select id="restaurant"><option>Центр</option><option>Диди</option><option>Меоре</option><option>Романи</option><option>Корпоратив</option></select><span id="corporateHint" class="legend" hidden>Целевой чек 4 000 ₽ · кухня 4,3 · бар 5,4 усл. порц./гость</span></label>
 <label class="field"><span>Гостей</span><input id="guests" type="number" inputmode="numeric" min="1" max="500" step="1" value="12" required></label>
-<div class="field budget-block"><span>Бюджет на гостя, ₽</span><div class="budget-range"><label><span>От</span><input id="low" aria-label="Бюджет на гостя от, ₽" type="number" inputmode="numeric" min="0" max="100000" step="100" value="0"></label><label><span>До</span><input id="high" aria-label="Бюджет на гостя до, ₽" type="number" inputmode="numeric" min="100" max="100000" step="100" value="2000"></label></div><div class="dual-slider" id="budgetTrack"><div class="range-rail"><div class="range-fill" id="budgetFill"></div></div><input id="lowSlider" type="range" min="0" max="10000" step="100" value="0" aria-label="Нижняя граница бюджета"><input id="highSlider" type="range" min="0" max="10000" step="100" value="2000" aria-label="Верхняя граница бюджета"></div><div class="range-labels"><span>0 ₽</span><span id="budgetMaxLabel">10 000 ₽</span></div></div>
+<div class="field budget-block"><span>Бюджет на гостя, ₽</span><div class="budget-range"><label><span>От</span><input id="low" aria-label="Бюджет на гостя от, ₽" type="number" inputmode="numeric" min="0" max="100000" step="100" value="0"></label><label><span>До</span><input id="high" aria-label="Бюджет на гостя до, ₽" type="number" inputmode="numeric" min="100" max="100000" step="100" value="2000"></label></div><div class="dual-slider" id="budgetTrack"><div class="range-rail"><div class="range-fill" id="budgetFill"></div></div><input id="lowSlider" type="range" min="0" max="10000" step="100" value="0" aria-label="Нижняя граница бюджета"><input id="highSlider" type="range" min="0" max="10000" step="100" value="2000" aria-label="Верхняя граница бюджета"></div><div class="range-labels"><span>0 ₽</span><span id="budgetMaxLabel">10 000 ₽</span></div><p class="legend">Допуск −1% / +5% от границ. С/с и наполняемость важнее точной суммы.</p></div>
 <label class="field"><span>Пожелание по бару</span><select id="barMode"><option value="balanced">Сбалансированный</option><option value="alcohol">Алкоголь</option><option value="dry">Без алкоголя</option></select></label>
 </div>
 <fieldset class="accent-set"><legend>Акценты кухни</legend><p class="legend">Акценты вместе составят 50–70% веса еды, без напитков. «Сбалансированно» сбрасывает выбор.</p><div class="accent-buttons" id="accents"><button type="button" data-accent="balance" aria-pressed="true">Сбалансированно</button><button type="button" data-accent="light" aria-pressed="false">Лёгкое</button><button type="button" data-accent="grill" aria-pressed="false">Мангал</button><button type="button" data-accent="bake" aria-pressed="false">Выпечка</button></div></fieldset>
@@ -56,18 +56,18 @@ function portionFactor(it){
 function pack(it,q,rest){const c=cost(it,rest),e=portionFactor(it);return {it,q,p:it.p*q,w:(it.w||0)*q,k:Number.isFinite(c)?c*q:null,e:e==null?null:e*q};}
 const fold=lines=>lines.reduce((a,l)=>({p:a.p+l.p,w:a.w+l.w,k:a.k+(l.k??0),missing:a.missing+(l.k===null?l.q:0),e:a.e+(l.e??0),unknownE:a.unknownE+(l.e===null?l.q:0)}),{p:0,w:0,k:0,missing:0,e:0,unknownE:0});
 function bars(c,available){
- const n=c.n, bottles=n>=8,corp=c.rest==='Корпоратив';
+ const n=c.n, bottles=n>=8,corp=c.rest==='Корпоратив',premium=corp||c.lo>=3000;
  const q=d=>Math.ceil(n/d);
  const distinct=list=>list.filter((x,i)=>list.findIndex(y=>y[0]===x[0])===i);
  const standardMors=bottles
   ?distinct([[q(4),morsLiter,0],[q(5),morsLiter,1],[q(3),morsLiter,1],[q(2.7),morsLiter,2],[q(2.35),morsLiter,3],[q(2.1),morsLiter,4]])
   :[[n,morsSmall,0],[n+1,morsSmall,1],[q(3),['bar-mors-mal-500','bar-mors-br-500'],1],[q(2),['bar-mors-mal-500','bar-mors-br-500'],2],[q(3),morsLiter,3],[q(2),morsLiter,4]];
  const corpWines=[...available.values()].filter(it=>it.c==='bar'&&/^(Вино|Игристое)/.test(it.n)&&it.ml===(bottles?750:150)&&Number.isFinite(it.p)&&Number.isFinite(it.unitCost)&&it.unitCost/it.p<=.33).sort((a,b)=>a.p-b.p).map(it=>it.id);
- const wIds=corp&&corpWines.length?(bottles?corpWines:corpWines):bottles?wineBottle:wineGlass;
- const wineSlots=corp?(bottles?distinct([4,3,2.5,2,1.8,1.5].map((d,i)=>[q(d),wIds,i])):distinct([1,1.5,2,2.5,3].map((f,i)=>[Math.ceil(n*f),wIds,i]))):bottles?distinct([[q(6),wineBottle,0],[q(8),wineBottle,1],[q(12),wineBottle,2]]):distinct([[n,wineGlass,0],[q(2),wineGlass,2]]);
+ const wIds=premium&&corpWines.length?corpWines:bottles?wineBottle:wineGlass;
+ const wineSlots=corp?(bottles?distinct([4,3,2.5,2,1.8,1.5].map((d,i)=>[q(d),wIds,i])):distinct([1,1.5,2,2.5,3].map((f,i)=>[Math.ceil(n*f),wIds,i]))):bottles?distinct([[q(6),wIds,0],[q(8),wIds,1],[q(12),wIds,2],...(premium?[[q(4),wIds,1],[q(3),wIds,2]]:[])]):distinct([[n,wIds,0],[q(2),wIds,2]]);
  const strongSlots=corp?(bottles?[[q(6),['bar-nal-set-a-500','bar-nal-set-b-500'],0],[q(4),['bar-nal-set-a-500','bar-nal-set-b-500'],1],[n,['bar-nal-melon-50'],1],[q(.75),['bar-nal-melon-50'],2]]:[[n,['bar-nal-melon-50'],0],[n*2,['bar-nal-melon-50'],1]]):bottles?[[q(12),['bar-nal-set-a-500','bar-nal-set-b-500'],0],[q(2),['bar-nal-melon-50'],1],[q(3),['bar-nal-melon-50'],2]]:[[q(2),['bar-nal-melon-50'],0]];
  const dryTea=distinct([6,4.5,3.5,3].map((d,i)=>[q(d),['bar-tea-sun-1000','bar-tea-beb-1000','bar-tea-kav-1000','bar-tea-milk-1000'],i]));
- const alcoholWines=corp?(bottles?distinct([3,2.5,2,1.7,1.5].map((d,i)=>[q(d),wIds,i])):distinct([2,2.5,3].map((f,i)=>[Math.ceil(n*f),wIds,i]))):bottles?distinct([[q(3),wineBottle,0],[q(4),wineBottle,1],[q(5),wineBottle,2],[q(2.5),wineBottle,2]]):distinct([[n*2,wineGlass,0],[Math.ceil(n*1.5),wineGlass,1],[n,wineGlass,2]]);
+ const alcoholWines=corp?(bottles?distinct([3,2.5,2,1.7,1.5].map((d,i)=>[q(d),wIds,i])):distinct([2,2.5,3].map((f,i)=>[Math.ceil(n*f),wIds,i]))):bottles?distinct([[q(3),wIds,0],[q(4),wIds,1],[q(5),wIds,2],[q(2.5),wIds,2]]):distinct([[n*2,wIds,0],[Math.ceil(n*1.5),wIds,1],[n,wIds,2]]);
  const alcoholStrong=corp?strongSlots:bottles?[[q(8),['bar-nal-set-a-500','bar-nal-set-b-500'],0],[n,['bar-nal-melon-50'],1],[q(1.5),['bar-nal-melon-50'],2]]:[[n,['bar-nal-melon-50'],0],[q(1.5),['bar-nal-melon-50'],1]];
  const alcoholMors=bottles?distinct([[q(6),morsLiter,0],[q(5),morsLiter,1],[q(4),morsLiter,2]]):[[q(2),morsSmall,0],[n,morsSmall,1]];
  const corpMors=distinct([[q(5),morsLiter,0],[q(4),morsLiter,1],[q(3),morsLiter,0],[q(2.5),morsLiter,1],[q(2),morsLiter,2],[q(1.7),morsLiter,3]]);
@@ -165,14 +165,15 @@ function foodStages(c,all){
    return opts;
  });
 }
+const budgetBounds=c=>({lo:c.lo*.99,hi:c.hasUpper?c.hi*1.05:c.hi});
 function limits(s,c){
  const f=s.food,b=s.bar, whole=f.p+b.p,t=c.target, over=(cap,k,p)=>Number.isFinite(cap)&&p>0?Math.max(0,k-p*cap):0;
- return {kf:Math.max(0,t.kitchenFill*c.n-f.e),bf:Math.max(0,t.barFill*c.n-b.e),bp:Math.max(0,whole-c.hi*c.n),bl:Math.max(0,c.lo*c.n-whole),wp:Math.max(0,f.w-FOOD_MAX*c.n),kc:over(t.food,f.k,f.p),bc:over(t.bar,b.k,b.p),tc:over(t.total,f.k+b.k,whole)};
+ return {kf:Math.max(0,t.kitchenFill*c.n-f.e),bf:Math.max(0,t.barFill*c.n-b.e),bp:Math.max(0,whole-budgetBounds(c).hi*c.n),bl:Math.max(0,budgetBounds(c).lo*c.n-whole),wp:Math.max(0,f.w-FOOD_MAX*c.n),kc:over(t.food,f.k,f.p),bc:over(t.bar,b.k,b.p),tc:over(t.total,f.k+b.k,whole)};
 }
 const validBudget=c=>Number.isFinite(c.lo)&&Number.isFinite(c.hi)&&c.lo>=0&&c.hi>0&&c.lo<=c.hi&&c.hi<=100000;
-function solve(c,{preferCheap=false}={}){
+function solve(c,{preferCheap=false,qualityFallback=true}={}){
  if(!c.n||!validBudget(c))return {error:'Укажите число гостей от 1 до 500 и корректный диапазон: от ≤ до.'};
- const corp=c.rest==='Корпоратив';const all=MENU.filter(x=>(corp?Number.isFinite(x.p)&&x.p>0&&Number.isFinite(cost(x,c.rest))&&Number.isFinite(portionFactor(x)):x.ab&&!x.manualOnly)&&(!x.rest||x.rest.includes(c.rest))),goal=has(c,'light')?755:FOOD_GOAL;
+ const bound=budgetBounds(c),corp=c.rest==='Корпоратив';const all=MENU.filter(x=>((corp||(c.lo>=3000&&x.c==='bar'))?Number.isFinite(x.p)&&x.p>0&&Number.isFinite(cost(x,c.rest))&&Number.isFinite(portionFactor(x)):x.ab&&!x.manualOnly)&&(!x.rest||x.rest.includes(c.rest))),goal=has(c,'light')?755:FOOD_GOAL;
  const barPlans=bars(c,new Map(all.map(x=>[x.id,x]))),stages=foodStages(c,all);
  if(!barPlans.length||stages.some(x=>!x.length))return {error:'Для автоматического подбора не хватает позиций с подтверждённой себестоимостью. Смета гостю недоступна.'};
  const qualifyingBar=barPlans.filter(b=>b.e+1e-6>=c.target.barFill*c.n), minPrice=Math.min(...(qualifyingBar.length?qualifyingBar:barPlans).map(b=>b.p)), minFood=stages.map(a=>Math.min(...a.map(v=>v.p))), maxWeight=stages.map(a=>Math.max(...a.map(v=>v.w)));
@@ -190,7 +191,7 @@ function solve(c,{preferCheap=false}={}){
    const av=a.a.map((v,j)=>v+b.a[j]), dv=a.d.map((v,j)=>v+b.d[j]);
    const corporateShare=corp&&i===stages.length-1&&c.barMode!=='dry'?Math.abs(p/c.n-2178)*.16:0;
    const titleScore=active.reduce((t,j)=>t+Math.max(0,targetAcc-(av[j]+remainAcc[j])/c.n)*2.5+Math.max(0,av[j]/c.n-targetAcc)*.45,0);
-   const capRisk=Math.max(0,(p+minPrice+remainPrice)/c.n-c.hi),lowerRisk=Math.max(0,c.lo-(p+maxBar+maxFood.slice(i+1).reduce((x,y)=>x+y,0))/c.n);
+   const capRisk=Math.max(0,(p+minPrice+remainPrice)/c.n-bound.hi),lowerRisk=Math.max(0,bound.lo-(p+maxBar+maxFood.slice(i+1).reduce((x,y)=>x+y,0))/c.n);
    const score=(capRisk+lowerRisk)*60+Math.max(0,w/c.n-FOOD_MAX)*55+Math.max(0,goal-(w+remainWeight)/c.n)*2 + (i<stages.length-1?0:Math.abs(goal-w/c.n))+.12*k/c.n+flat+titleScore+corporateShare+Math.max(0,c.target.kitchenFill-(e+remainE)/c.n)*190+(preferCheap?.42*p/c.n:0)-(active.length?Math.min(4,dv[1])*4:0);
    const key=[Math.round(p/c.n/8),Math.round(w/c.n/5),Math.round(k/c.n/6),Math.round(e/c.n*16),...active.map(j=>Math.round(av[j]/c.n/12)),...(active.length?dv.map((v,j)=>Math.min(v,titleVariety(c,j))):[])].join('/');
    const seen=map.get(key);
@@ -203,12 +204,21 @@ function solve(c,{preferCheap=false}={}){
   const title=titleRules(c,food);
   for(const bar of barPlans){
   const plan={food,bar},l=limits(plan,c),total=food.p+bar.p,weight=food.w/c.n;
-  const out=Math.max(l.bp,l.bl,l.wp,l.kc,l.bc,l.tc,l.kf,l.bf)>.00001||title.outside>.00001||title.variety>0||weight<740;
-  const score=(out?1e6:0)+(85*(l.bp+l.bl)+75*l.wp+170*(l.kc+l.bc+l.tc)+40000*(l.kf+l.bf))/c.n
+  const qualityOut=Math.max(l.wp,l.kc,l.bc,l.tc,l.kf,l.bf)>.00001||title.outside>.00001||title.variety>0||weight<740;const budgetOut=Math.max(l.bp,l.bl)>.00001;
+  const score=(qualityOut?1e7:0)+(budgetOut?1e6:0)+(45*(l.bp+l.bl)+75*l.wp+250*(l.kc+l.bc+l.tc)+40000*(l.kf+l.bf))/c.n
     +Math.abs(goal-weight)*1.9+Math.max(0,740-weight)*9+24000*title.outside+1300*title.variety+(active.length?180*Math.abs(.60-title.share)+title.shares.reduce((t,o)=>t+75*Math.abs(.60/active.length-o.r),0):0)
-    +(corp?Math.abs(total/c.n-4000)*.35+(c.barMode==='dry'?0:Math.abs(food.p/c.n-2178)*.25):0)+(preferCheap?24:.025)*total/c.n+14*Math.max(0,food.e/c.n-c.target.kitchenFill)+(corp?170:16)*Math.max(0,bar.e/c.n-c.target.barFill)+.13*Math.max(0,total/c.n-1800)+.18*(food.k+bar.k)/c.n+food.flat+7*bar.pref+4*bar.sizePenalty;
+    +(corp?(c.barMode==='dry'?0:Math.abs(food.p/c.n-2178)*.25):0)+(preferCheap?24:.025)*total/c.n+14*Math.max(0,food.e/c.n-c.target.kitchenFill)+(corp?170:16)*Math.max(0,bar.e/c.n-c.target.barFill)+.13*Math.max(0,total/c.n-1800)+.12*(food.k+bar.k)/c.n+800*(food.k+bar.k)/Math.max(1,total)+food.flat+7*bar.pref+4*bar.sizePenalty;
   if(!best||score<best.score)best={...plan,score,limits:l,title,weight,total,knownTarget:Object.values(c.target).some(Number.isFinite)};
  }}
+ if(best&&qualityFallback){
+  const issues=r=>Math.max(r.limits.wp,r.limits.kc,r.limits.bc,r.limits.tc,r.limits.kf,r.limits.bf)>.00001||r.title.outside>.00001||r.title.variety>0||r.weight<740;
+  if(issues(best)){
+   // If the budget-directed search yields only compromised options, rerun with no price pressure.
+   const neutral={...c,lo:0,hi:100000,hasUpper:false};
+   const safePlan=solve(neutral,{preferCheap:true,qualityFallback:false});
+   if(safePlan&&!safePlan.error&&!issues(safePlan))return {...safePlan,limits:limits(safePlan,c),priceFallback:true};
+  }
+ }
  return best;
 }
 const accentSet=new Set();
@@ -271,8 +281,8 @@ function advice(c,r){
 function deficitPanel(c,f,b){
  const fillBox=(label,lines,target)=>{const actual=lines.e/c.n,need=Math.max(0,target*c.n-lines.e),unknown=lines.unknownE>0;return '<div class="fill-box"><span>'+label+'</span><b>'+nf(actual,2)+' / '+nf(target,2)+'</b><span class="legend">усл. порц. на гостя</span><p class="legend '+(need>1e-6?'need':'done')+'">'+(unknown?'По известным коэффициентам: ':'')+(need>1e-6?'Добрать '+nf(need,2)+' усл. порц. всего ('+nf(need/c.n,2)+' / гостя)':'Целевой коэффициент набран')+'</p></div>';};
  const category=['app','sal','hot','bake','side'].filter(k=>styleFloor(c,k)>0).map(k=>{const q=f.lines.filter(l=>l.it.c===k).reduce((a,l)=>a+l.q,0),min=styleFloor(c,k),need=Math.max(0,min-q);return '<div><span>'+CAT[k]+' '+nf(q)+' / '+nf(min)+'</span><strong class="'+(need?'need':'done')+'">'+(need?'Добрать '+nf(need)+' порц.':'Норма набрана')+'</strong></div>';}).join('');
- const needWeight=Math.max(0,FOOD_MAX*c.n-f.w),budget=Math.max(0,c.hi*c.n-f.p-b.p),shortBudget=Math.max(0,c.lo*c.n-f.p-b.p);
- return '<div class="fill-grid">'+fillBox('Кухня',f,c.target.kitchenFill)+fillBox('Бар',b,c.target.barFill)+'</div><p class="legend">'+(needWeight?'До ориентира 800 г: '+nf(needWeight/c.n,1)+' г/гость ('+nf(needWeight/1000,2)+' кг всего).':'Ориентир 800 г достигнут или превышен.')+(shortBudget?' До нижней границы: '+rub(shortBudget/c.n,2)+' / гость.':'')+(c.hasUpper?' Свободный бюджет до верхней границы: '+rub(budget/c.n)+' / гость.':' Без верхней границы.')+'</p>'+(category?'<div class="category-needs"><strong>Минимум по категориям</strong>'+category+'</div>':'');
+ const needWeight=Math.max(0,FOOD_MAX*c.n-f.w),bound=budgetBounds(c),budget=Math.max(0,bound.hi*c.n-f.p-b.p),shortBudget=Math.max(0,bound.lo*c.n-f.p-b.p);
+ return '<p class="legend">Допустимый бюджет с учётом отклонения −1% / +5%: '+rub(bound.lo,2)+(c.hasUpper?'–'+rub(bound.hi,2):' и выше')+' / гость.</p><div class="fill-grid">'+fillBox('Кухня',f,c.target.kitchenFill)+fillBox('Бар',b,c.target.barFill)+'</div><p class="legend">'+(needWeight?'До ориентира 800 г: '+nf(needWeight/c.n,1)+' г/гость ('+nf(needWeight/1000,2)+' кг всего).':'Ориентир 800 г достигнут или превышен.')+(shortBudget?' До допустимой нижней границы: '+rub(shortBudget/c.n,2)+' / гость.':'')+(c.hasUpper?' Свободный бюджет до допустимой верхней границы: '+rub(budget/c.n)+' / гость.':' Без верхней границы.')+'</p>'+(category?'<div class="category-needs"><strong>Минимум по категориям</strong>'+category+'</div>':'');
 }
 function show(c,r,tip=''){
  $('status').textContent='';$('copyStatus').textContent='';$('copyBuffer').hidden=true;latest=null;current=null;guestButtons(false);const banner=$('fitNotice');banner.hidden=true;banner.textContent='';
@@ -291,8 +301,9 @@ function show(c,r,tip=''){
   const short=Object.keys(CAT).filter(k=>['app','sal','hot','bake','side'].includes(k)&&f.lines.filter(v=>v.it.c===k).reduce((n,x)=>n+x.q,0)<styleFloor(c,k));
   if(short.length)msg.push('Порций меньше базовой нормы: '+short.map(k=>CAT[k].toLowerCase()).join(', ')+'.');
  }
- if(r.limits.bl>.01)msg.push('Ниже минимального бюджета на '+rub(r.limits.bl/c.n,2)+' на гостя.');
- if(r.limits.bp>.01)msg.push('Выше бюджета на '+rub(r.limits.bp/c.n,2)+' на гостя.');
+ if(r.priceFallback)msg.push('Приоритет соблюдён: показываю вариант с целевой себестоимостью и наполняемостью без искусственного добора суммы.');
+ if(r.limits.bl>.01)msg.push('Ниже допустимой границы бюджета на '+rub(r.limits.bl/c.n,2)+' на гостя.');
+ if(r.limits.bp>.01)msg.push('Выше допустимой границы бюджета на '+rub(r.limits.bp/c.n,2)+' на гостя.');
  if(r.limits.wp>.01)msg.push('Выше ориентира 800 г на '+nf(r.weight-800,1)+' г на гостя.');
  const title=r.title??titleRules(c,f);
  if(title.outside>.00001)msg.push('Выбранные акценты не укладываются в 50–70% веса еды или один из них почти не представлен.');
@@ -305,7 +316,7 @@ function show(c,r,tip=''){
  $('status').textContent=ready?'Готово: смету можно отправить гостю.':'Нужно согласование перед отправкой гостю.';
  const costText=(k,p,miss)=>miss?'от '+rub(k,2)+' (неполная)':rub(k,2)+' · '+ratio(k,p);
  const detail='<div class="cost-panel"><strong>Расчётная себестоимость</strong><strong>'+costText(f.k+b.k,r.total,missing)+'</strong><span>Кухня</span><strong>'+costText(f.k,f.p,f.missing)+'</strong><span>Бар</span><strong>'+costText(b.k,b.p,b.missing)+'</strong><p class="legend">Кухня: техкарты и данные Mozg; бар: зимний файл и Mozg. Для корпоратива берётся максимальная подтверждённая с/с по четырём ресторанам. Целевой предел сырья: '+nf(c.target.total*100,1)+'%. Себестоимость не входит в гостевую смету.</p></div>';
- $('summary').innerHTML='<div class="metrics">'+stats.map(([v,k])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('')+'</div><p class="legend">Кухня '+rub(f.p)+' · Бар '+rub(b.p)+'</p>'+deficitPanel(c,f,b)+(title.shares.length?'<p class="legend">Акценты: <strong>'+nf(title.share*100,1)+'%</strong> веса еды. '+title.shares.map(o=>ACCENT_LABEL[o.key]+' '+nf(o.r*100,1)+'%').join(' · ')+'</p>':'')+detail+(ready?'<p class="message good">Подборка в заданных пределах.</p>':'');
+ $('summary').innerHTML='<div class="metrics">'+stats.map(([v,k])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('')+'</div><p class="legend">Кухня '+rub(f.p)+' · Бар '+rub(b.p)+'</p>'+deficitPanel(c,f,b)+(title.shares.length?'<p class="legend">Акценты: <strong>'+nf(title.share*100,1)+'%</strong> веса еды. '+title.shares.map(o=>ACCENT_LABEL[o.key]+' '+nf(o.r*100,1)+'%').join(' · ')+'</p>':'')+detail+(ready?'<p class="message good">Подборка в допустимых пределах с сохранением целевой с/с и наполняемости.</p>':'');
  $('order').innerHTML=sectionRows([...f.lines,...b.lines],true);
  current={c,r};
  if(ready){latest=asGuest(c,r);guestButtons(true);}
