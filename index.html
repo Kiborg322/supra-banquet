@@ -382,15 +382,24 @@ function preference(it){
 // The potato skewer remains a side, and counts towards the grill accent only.
 const sharedExtras=new Set(['24115','17239','16427','441222','winter-k-47','winter-k-48']);
 const foodCostLimit=.285;
+const expandedRanks={"12737":["Грузинский хлеб Шоти","A"],"13083":["Цезаридзе с курицей","A"],"13758":["Бастурма","A"],"14063":["Долма по-авлабарски","A"],"15211":["Хачапури по-аджарски","A"],"15703":["Бадриджани","A"],"15980":["Чашушули","A"],"16076":["Хачапури по-имеретински","A"],"16473":["Сациви","B"],"16614":["Мачахели","A"],"17124":["Дары Кахетии","A"],"17239":["Чкмерули","A"],"17776":["Хачапури по-мегрельски","A"],"17816":["Казбек","A"],"17905":["Руставели","A"],"18508":["Пеновани Пури","A"],"18602":["Аджапсандали","B"],"19379":["Шашлык из курицы","A"],"19380":["Шашлык из свинины","A"],"21880":["Кебабули","A"],"21935":["Тамина","A"],"22714":["Аркали","A"],"23027":["Сололаки","A"],"23049":["Лобио","B"],"24115":["Соленья бабушки Тамрико","A"],"26271":["Тифлис","A"],"438283":["Наринджи","A"],"438795":["Тоннати","A"],"439249":["Сололаки Креветидзе","A"],"440202":["Ахали","A"],"440203":["Сололаки Катами","A"],"441100":["Диди Аджапсандали","A"],"441222":["Бадри Катами","A"],"winter-k-1":["Катами Бурти","A"],"winter-k-2":["Тапа Фиджин","A"],"winter-k-3":["Катами Рулидзе","A"],"winter-k-4":["Нави Хорци","A"],"winter-k-6":["Хорцис Фиджин","A"],"winter-k-7":["Цицака Тбили","B"],"winter-k-8":["Баткнис Нела","B"],"winter-k-25":["Чебурек с ягнёнком","A"],"winter-k-27":["Крабурек","B"],"winter-k-47":["Царцки","A"],"winter-k-48":["Квители","A"],"winter-k-87":["Чахохбили","B"],"winter-k-90":["Гхорис Хорци","A"],"winter-k-91":["Нокиери Картопили","B"],"winter-k-112":["Кварели","B"],"winter-k-114":["Креветидзе чкмерули","A"],"winter-k-115":["Джугетия","A"],"winter-k-116":["Шами ломи","A"],"winter-k-117":["Маспиндзело","A"]};
+for(const [id,[name,g]] of Object.entries(expandedRanks)) if(!HALL_RANK[id])HALL_RANK[id]=[g,1,2];
+const expandedItem=(c,it)=>!!c.relaxedFood&&expandedRanks[it.id]?.[0]===it.n;
+const expandedWeight=c=>c.foodScale||1;
+const minWeight=c=>Math.round(740*expandedWeight(c));
+const maxWeight=c=>Math.round(800*expandedWeight(c));
+const goalWeight=c=>Math.round(775*expandedWeight(c));
 const verifiedNames={"17776":"Хачапури по-мегрельски","15211":"Хачапури по-аджарски","18508":"Пеновани Пури","12737":"Грузинский хлеб Шоти","438795":"Тоннати","13758":"Бастурма","17124":"Дары Кахетии","24115":"Соленья бабушки Тамрико","15703":"Бадриджани","winter-k-48":"Квители","440202":"Ахали","16473":"Сациви","winter-k-47":"Царцки","439249":"Сололаки Креветидзе","26271":"Тифлис","23027":"Сололаки","438283":"Наринджи","22714":"Аркали","13083":"Цезаридзе с курицей","19376":"Каре ягнёнка","21880":"Кебабули","19380":"Шашлык из свинины","19375":"Кебаб из телятины","19374":"Кебаб курица-грибы","19379":"Шашлык из курицы","16614":"Мачахели","17816":"Казбек","16427":"Кебаб из картофеля","13730":"Картофельное пюре","21935":"Тамина","17239":"Чкмерули","14063":"Долма по-авлабарски","15980":"Чашушули","441100":"Диди Аджапсандали","441222":"Бадри Катами","25350":"Браунидзе","440815":"Рафаэлошвили"};
 function foodReason(c,it,describe=false){
  const rate=cost(it,c.rest),problems=[];
  if(!confirmed(it,c.rest)||c.rest==='Корпоратив'&&!['Центр','Диди','Меоре','Романи'].every(r=>positive(it.unitCostByRestaurant?.[r])))problems.push('не все данные подтверждены');
- if(positive(rate)&&positive(it.p)&&rate>it.p*foodCostLimit+1e-9)problems.push(describe?'себестоимость '+nf(rate/it.p*100,2)+'% выше 28,5%':'лимит себестоимости');
- const grade=verifiedNames[it.id]===it.n?HALL_RANK[it.id]?.[0]:null;
+ if(it.id==='19376')problems.push('только ручной выбор');
+ const itemCap=c.relaxedFood&&it.c!=='dess'?.5:foodCostLimit;
+ if(positive(rate)&&positive(it.p)&&rate>it.p*itemCap+1e-9)problems.push(describe?'себестоимость '+nf(rate/it.p*100,2)+'% выше лимита позиции':'лимит себестоимости');
+ const grade=expandedItem(c,it)?expandedRanks[it.id][1]:verifiedNames[it.id]===it.n?HALL_RANK[it.id]?.[0]:null;
  if(!['A','B'].includes(grade))problems.push(grade?'спрос '+grade:'нет подтверждённого класса A/B');
  if(it.custom||!['app','sal','hot','bake','side','dess'].includes(it.c)||it.rest&&!it.rest.includes(c.rest)||
-   (!it.ab||it.manualOnly)&&!sharedExtras.has(it.id)&&it.id!=='440815')problems.push('только ручной выбор');
+   (!it.ab||it.manualOnly)&&!sharedExtras.has(it.id)&&it.id!=='440815'&&!expandedItem(c,it))problems.push('только ручной выбор');
  if(it.id==='16427'&&!has(c,'grill'))problems.push('для автоподбора нужен акцент на мангал');
  if(it.c==='dess'&&(rate>it.p*c.target.total||c.accents.length&&c.rest!=='Корпоратив'))problems.push('не подходит для автоматического десерта');
  return problems.join(', ');
@@ -451,6 +460,8 @@ function minKinds(n,key){
  if(key==='app'&&n>=8||key==='grill'&&n>=12||key==='bake'&&n>=16||key==='hot'&&n>=16)return 2;
  return key==='side'?0:1;
 }
+const categoryWeights=(c,key)=>tableWeights[key].map(v=>key==='dess'?v:v*expandedWeight(c));
+const categoryKinds=(c,key)=>Math.max(minKinds(c.n,key),c.relaxedFood&&c.n>=12?({app:3,sal:3,hot:2,grill:2,bake:2,dess:1,side:0}[key]||0):0);
 function tableIssues(c,lines){
  const n=c.n,problems=[];
  for(const key of c.accents.length?['sal']:Object.keys(sharedLabels)){
@@ -458,7 +469,7 @@ function tableIssues(c,lines){
   const part=lines.filter(l=>tableGroup(l.it)===key);
   const q=part.reduce((s,l)=>s+l.q,0),g=part.reduce((s,l)=>s+l.w,0)/n;
   const count=new Set(part.filter(l=>l.it.id!=='12737').map(l=>flavourName(l.it.n))).size;
-  const min=minKinds(n,key),label=sharedLabels[key],range=tableWeights[key];
+  const min=categoryKinds(c,key),label=sharedLabels[key],range=categoryWeights(c,key);
   if(count<min)problems.push(label+' — '+count+' из '+min+' видов');
   else if(key==='sal'&&q<Math.ceil(n/2))problems.push('Салаты — не менее '+Math.ceil(n/2)+' порций');
   else if(!c.accents.length&&n>=8&&(g<range[0]||g>range[1]))problems.push(label+' — '+nf(g,1)+' г/гость при ориентире '+range.join('–')+' г');
@@ -472,7 +483,7 @@ function balancedPlans(c,all){
  const pick=a=>a[Math.floor(random()*a.length)];
  const groups=keys.map(key=>{
   const pool=all.filter(it=>tableGroup(it)===key&&it.id!=='12737').sort((a,b)=>preference(b)-preference(a));
-  const options=[],min=minKinds(n,key),[lo,hi]=tableWeights[key];
+  const options=[],min=categoryKinds(c,key),[lo,hi]=categoryWeights(c,key);
   if(key==='side'||n===1)options.push({p:0,k:0,w:0,e:0,flat:key==='side'?0:3000,lines:[],missing:key==='side'?0:1});
   if(!pool.length)return options;
   const push=lines=>{
@@ -489,8 +500,8 @@ function balancedPlans(c,all){
    push([pack(desserts[0],Math.ceil(n*.5),c.rest)]);
    return options;
   }
-  for(let i=0;i<240;i++){
-   const extra=key==='app'&&n>=12&&random()<.7||key==='grill'&&n>=16&&random()<.25;
+  for(let i=0;i<(c.relaxedFood?600:240);i++){
+   const extra=key==='app'&&n>=12&&random()<.7||key==='grill'&&n>=16&&random()<.25||c.relaxedFood&&n>=12&&['hot','bake','sal','grill'].includes(key)&&random()<.65;
    const count=Math.min(pool.length,Math.max(1,min+Number(extra)));
    const remaining=pool.slice(),chosen=[];
    for(let j=0;j<count;j++){
@@ -510,7 +521,7 @@ function balancedPlans(c,all){
  });
  if(groups.some(a=>!a.length))return [];
  const highYield=groups.map(a=>[...a].sort((u,v)=>(v.e-v.w*.0053)-(u.e-u.w*.0053)).slice(0,Math.max(1,Math.ceil(a.length*.22))));
- for(let i=0;i<(n<=3?6000:corp?32000:17000);i++){
+ for(let i=0;i<(n<=3?6000:corp?32000:c.relaxedFood?42000:17000);i++){
   let p=0,k=0,w=0,e=0,flat=0,missing=0,hot=0;
   const use=[];
   for(let j=0;j<groups.length;j++){
@@ -519,9 +530,9 @@ function balancedPlans(c,all){
    if(['hot','grill'].includes(keys[j]))for(const l of option.lines)hot+=l.q;
   }
   const weight=w/n;
-  const violation=Math.max(0,c.target.kitchenFill-e/n)+Math.max(0,740-weight,weight-800)*.04+
+  const violation=Math.max(0,c.target.kitchenFill-e/n)+Math.max(0,minWeight(c)-weight,weight-maxWeight(c))*.04+
      Math.max(0,Math.ceil(n/2)-hot)/n*4+missing;
-  flat+=Math.abs(775-weight)*1.45;
+  flat+=Math.abs(goalWeight(c)-weight)*1.45;
   const key=Math.round(p/n/10)*1000+Math.round((k-c.target.total*p)/n/8);
   const rank=flat+violation*1e5+(violation>1e-8?1e6:0);
   if(!bins.has(key)||rank<bins.get(key).rank)bins.set(key,{p,k,w,e,flat,rank,violation,lines:use.flatMap(o=>o.lines)});
@@ -596,7 +607,7 @@ function kitchenPlans(c,items){
   // No dessert is used for price adjustment. Only keep it for a real fill gap.
   const includeSweet=dessertLine&&attempt%2===1;
   if(includeSweet){w=dessertLine.w;p=dessertLine.p;k=dessertLine.k;e=dessertLine.e;}
-  goal=n*(corp?775+rand()*25:747+rand()*52);
+  goal=n*(corp?775+rand()*25:747+rand()*52)*expandedWeight(c);
   const share=.504+rand()*.177;
   // Split the salad floor across the whole table before reserving accents.
   const kinds=saladKinds(n),servings=Math.max(kinds,Math.ceil(n/2));
@@ -627,24 +638,24 @@ function kitchenPlans(c,items){
    const j=active[(z+offset)%active.length],left=active.length-z;
    const aim=remaining/left*(left===1?1:.72+.56*rand());
    for(let step=0;step<5&&mass[j]<aim;step++){
-    const x=choose(byStyle[j],false,800*n-w);if(!x)break;
+    const x=choose(byStyle[j],false,maxWeight(c)*n-w);if(!x)break;
     const need=(aim-mass[j])/x.w;
     if(need<.45)break;
     const amount=need>3&&step===0&&rand()<.65?need*(.32+.44*rand()):need;
-    add(x,Math.min(Math.max(1,Math.round(amount)),Math.floor((800*n-w)/x.w)));
+    add(x,Math.min(Math.max(1,Math.round(amount)),Math.floor((maxWeight(c)*n-w)/x.w)));
    }
    remaining-=mass[j];
   }
   for(let i=0;i<12&&w<goal;i++){
-   const x=choose(regular,false,800*n-w);if(!x)break;
+   const x=choose(regular,false,maxWeight(c)*n-w);if(!x)break;
    const gap=(goal-w)/x.w;
-   if(gap<.45&&w>=740*n)break;
-   const num=Math.min(Math.floor((800*n-w)/x.w),Math.max(1,Math.round(Math.min(gap,n*(.16+.48*rand())))));
+   if(gap<.45&&w>=minWeight(c)*n)break;
+   const num=Math.min(Math.floor((maxWeight(c)*n-w)/x.w),Math.max(1,Math.round(Math.min(gap,n*(.16+.48*rand())))));
    add(x,num);
   }
   if(includeSweet&&e-dessertLine.e>=target.kitchenFill*n)continue;
   const weight=w/n,fill=e/n;
-  let missing=0,style=0,diversity=0,flat=Math.abs(775-weight)*.65;
+  let missing=0,style=0,diversity=0,flat=Math.abs(goalWeight(c)-weight)*.65;
   for(let i=0;i<5;i++)missing+=Math.max(0,floor[i]-qty[i]);
   for(const x of used){
    const portion=q[x.index]/n;
@@ -662,7 +673,7 @@ function kitchenPlans(c,items){
    }
   }
   flat+=Math.abs(qty[2]/n-.72)*34+Math.abs(qty[4]/n-.26)*38+Math.abs(used.length-Math.min(10,n+2))*6;
-  const violation=missing/n*6+style*10+diversity+Math.max(0,target.kitchenFill-fill)+Math.max(0,740-weight,weight-800)*.01;
+  const violation=missing/n*6+style*10+diversity+Math.max(0,target.kitchenFill-fill)+Math.max(0,minWeight(c)-weight,weight-maxWeight(c))*.01;
   flat+=Math.max(0,fill-target.kitchenFill)*9;
   const key=Math.round(p/n/12)*1000+Math.round((k-target.total*p)/n/14);
   for(const x of used)flat+=Math.max(0,.05-q[x.index]/n)*1800;
@@ -677,7 +688,7 @@ function kitchenPlans(c,items){
 const budgetBounds=c=>({lo:c.lo*.99,hi:c.hasUpper?c.hi*1.05:c.hi});
 function limits(s,c){
  const f=s.food,b=s.bar, whole=f.p+b.p,t=c.target, over=(cap,k,p)=>Number.isFinite(cap)&&p>0?Math.max(0,k-p*cap):0;
- return {kf:Math.max(0,t.kitchenFill*c.n-f.e),bf:Math.max(0,t.barFill*c.n-b.e),bp:Math.max(0,whole-budgetBounds(c).hi*c.n),bl:Math.max(0,budgetBounds(c).lo*c.n-whole),wp:Math.max(0,f.w-FOOD_MAX*c.n),kc:over(foodCostLimit,f.k,f.p),bc:over(t.bar,b.k,b.p),tc:over(t.total,f.k+b.k,whole)};
+ return {kf:Math.max(0,t.kitchenFill*c.n-f.e),bf:Math.max(0,t.barFill*c.n-b.e),bp:Math.max(0,whole-budgetBounds(c).hi*c.n),bl:Math.max(0,budgetBounds(c).lo*c.n-whole),wp:Math.max(0,f.w-maxWeight(c)*c.n),kc:over(foodCostLimit,f.k,f.p),bc:over(t.bar,b.k,b.p),tc:over(t.total,f.k+b.k,whole)};
 }
 const validBudget=c=>Number.isFinite(c.lo)&&Number.isFinite(c.hi)&&c.lo>=0&&c.hi>0&&c.lo<=c.hi&&c.hi<=100000;
 // A nearby menu may fit after a portion change or substitution. Only examine
@@ -695,7 +706,7 @@ function refine(c,base,available){
   const source=new Map(old.map(l=>[l.it,l.q]));
   for(const l of old)counts[l.it.c]+=l.q;
   const step=[...new Set([1,Math.ceil(n/12),Math.ceil(n/5),Math.ceil(n/3)])];
-  let score=Math.max(0,start.total/n-bounds.hi,bounds.lo-start.total/n)*4+Math.abs(start.food.w/n-775)*.08;
+  let score=Math.max(0,start.total/n-bounds.hi,bounds.lo-start.total/n)*4+Math.abs(start.food.w/n-goalWeight(c))*.08;
   for(const out of [null,...old])for(const it of [null,...items]){
    if(!it&&!out||it===out?.it||out?.it.c==='dess'||it?.id==='12737'&&!c.accents.length)continue;
    for(const d of step){
@@ -704,10 +715,10 @@ function refine(c,base,available){
     if(it&&((source.get(it)||0)+add>cap(it)||counts[it.c]+add-(out?.it.c===it.c?remove:0)>maxByGroup[it.c]))continue;
     if(out&&counts[out.it.c]-remove+(it?.c===out.it.c?add:0)<styleFloor(c,out.it.c))continue;
     const weight=(start.food.w-(out?.it.w||0)*remove+(it?.w||0)*add)/n;
-    if(weight<740||weight>800)continue;
+    if(weight<minWeight(c)||weight>maxWeight(c))continue;
     const price=(start.total-(out?.it.p||0)*remove+(it?.p||0)*add)/n;
     const gap=Math.max(0,price-bounds.hi,bounds.lo-price);
-    const rank=gap*4+Math.abs(weight-775)*.08;
+    const rank=gap*4+Math.abs(weight-goalWeight(c))*.08;
     if(rank>=score&&gap>0||best.tier===0&&(gap>0||rank>=score))continue;
     const next=new Map(source);
     if(out)next.set(out.it,out.q-remove);
@@ -750,7 +761,7 @@ function scaledPlans(c,available){
     qty[it.c]+=q;w+=q*it.w;
     lines.push(pack(it,q,rest));rank+=(4-preference(it))*q/n;
    }
-   if(w<740*n||w>800*n||Object.keys(max).some(g=>qty[g]<styleFloor(c,g)||qty[g]>Math.ceil(max[g]*n)))continue;
+   if(w<minWeight(c)*n||w>maxWeight(c)*n||Object.keys(max).some(g=>qty[g]<styleFloor(c,g)||qty[g]>Math.ceil(max[g]*n)))continue;
    const tag=lines.map(l=>l.it.id+'x'+l.q).join(',');
    if(seen.has(tag))continue;seen.add(tag);
    const f=fold(lines);
@@ -758,7 +769,7 @@ function scaledPlans(c,available){
    if(f.e<c.target.kitchenFill*n-1e-8||qty.dess&&(!permitted||c.accents.length&&f.e-qty.dess>=c.target.kitchenFill*n))continue;
    const title=titleRules(c,{lines,w});
    if(title.variety||title.outside>1e-10||tableIssues(c,lines).length)continue;
-   const flat=rank*41+Math.abs(w/n-775)*1.2+65+lines.reduce((s,l)=>s+Math.max(0,l.q/n-.4)*85,0);
+   const flat=rank*41+Math.abs(w/n-goalWeight(c))*1.2+65+lines.reduce((s,l)=>s+Math.max(0,l.q/n-.4)*85,0);
    out.push({...f,lines,violation:0,flat});
   }
  }
@@ -792,7 +803,7 @@ function rotatePitchers(c,bar,items){
  if(f.p!==bar.p||Math.abs(f.e-bar.e)>1e-7||Math.max(...volume.values())>=Math.max(...byName.values()))return bar;
  return {...f,lines:next,flat:bar.flat};
 }
-function solve(c){
+function solveOnce(c){
  if(!c.n||!validBudget(c))return {error:'Укажите число гостей от 1 до 500 и корректный диапазон: от ≤ до.'};
  const available=MENU.filter(x=>x.c!=='bar'?x.c!=='dess'&&!foodReason(c,x):x.ab&&!x.manualOnly&&!coffeeItem(x)&&x.id!=='bar-home-w-750'&&
   (!x.rest||x.rest.includes(c.rest))&&confirmed(x,c.rest));
@@ -849,7 +860,19 @@ function solve(c){
   }
  }
  if(best.tier===1)best=refine(c,best,available);
- return {...best,limits:limits(best,c),weight:best.food.w/n,title:titleRules(c,best.food),knownTarget:positive(target.total),priceFallback:best.tier===1};
+ return {...best,limits:limits(best,c),weight:best.food.w/n,title:titleRules(c,best.food),knownTarget:positive(target.total),priceFallback:best.tier===1,relaxedFood:!!c.relaxedFood,foodScale:expandedWeight(c)};
+}
+function solve(c){
+ const base={...c,relaxedFood:false,foodScale:1};
+ let best=solveOnce(base);
+ if(canSend(base,best)||!c.n||!validBudget(c))return best;
+ const tiers=c.lo>=3800&&c.n>=8&&(best.error||best.total/c.n<budgetBounds(c).lo)?[1,1.15,1.3,1.45]:[1];
+ for(const scale of tiers){
+   const next={...c,relaxedFood:true,foodScale:scale},r=solveOnce(next);
+   if(canSend(next,r))return r;
+   if(!r.error&&(best.error||r.tier<best.tier||r.tier===best.tier&&Math.abs(r.total/c.n-c.lo)<Math.abs(best.total/c.n-c.lo)))best=r;
+ }
+ return best;
 }
 const accentSet=new Set();
 const typedConfig=()=>({...config(Number($('guests').value),$('high').value,$('restaurant').value,$('barMode').value,accentSet,$('low').value),extended:$('extended').checked&&Number($('guests').value)>=8});
@@ -881,6 +904,7 @@ function guestHtml(g){
  return '<h1>Банкет в Супре</h1><p>'+safe(g.restaurant)+' · '+nf(g.n)+' гостей</p>'+sectionRows(g.lines)+'<h2>Итого: '+rub(g.total)+'</h2><p>'+rub(g.price)+' на гостя. Наличие и цены уточняются при согласовании.</p>';
 }
 function canSend(c,r){
+ if(r&&!r.modified)c={...c,relaxedFood:!!r.relaxedFood,foodScale:r.foodScale||1};
  if(!r||r.error||!r.knownTarget||!c.n||!validBudget(c))return false;
  const f=r.food,b=r.bar,t=titleRules(c,f);
  if(!r.modified&&!autoFoodOK(c,f)||f.k>f.p*foodCostLimit+1e-7||tableIssues(c,f.lines).length)return false;
@@ -889,16 +913,16 @@ function canSend(c,r){
  if(!r.modified&&(b.lines.some(l=>coffeeItem(l.it))||drinkAmounts(c,b.lines).over||f.lines.some(l=>l.q>foodLimit(l.it,c.n))))return false;
  if([...f.lines,...b.lines].some(l=>!confirmed(l.it,c.rest)||!Number.isInteger(l.q)||l.q<1||l.q>5000))return false;
  if(c.barMode==='dry'&&b.lines.some(l=>alcoholItem(l.it)))return false;
- if(f.w<740*c.n||f.w>800*c.n||t.outside>1e-10||t.variety)return false;
+ if(f.w<minWeight(c)*c.n||f.w>maxWeight(c)*c.n||t.outside>1e-10||t.variety)return false;
  if(['app','sal','hot','bake','side'].some(k=>f.lines.filter(l=>l.it.c===k).reduce((v,l)=>v+l.q,0)<styleFloor(c,k)))return false;
  return Object.values(limits(r,c)).every(v=>Number.isFinite(v)&&v<=1e-7);
 }
 function advice(c,r){
  if(r.error||canSend(c,r))return '';
  const check=(next,result)=>{
-  if(!result||result.error||result.modified||!autoFoodOK(next,result.food)||result.bar.lines.some(l=>coffeeItem(l.it))||!canSend(next,result))return false;
+  if(!result||result.error||result.modified||!autoFoodOK({...next,relaxedFood:!!result.relaxedFood,foodScale:result.foodScale||1},result.food)||result.bar.lines.some(l=>coffeeItem(l.it))||!canSend(next,result))return false;
   if(proven.size>=32)proven.delete(proven.keys().next().value);
-  proven.set(fitsConfigKey(next),{...result,priceFallback:false,limits:limits(result,next)});
+  proven.set(fitsConfigKey(next),{...result,priceFallback:false,limits:limits(result,{...next,foodScale:result.foodScale||1})});
   return true;
  };
  const hint=' Затем нажмите «Подобрать банкет».';
@@ -912,6 +936,7 @@ function advice(c,r){
   if(check(plain,alt))return 'При прежнем бюджете найден вариант без акцентов кухни за '+rub(alt.total/c.n,2)+' на гостя. Нажмите «Сбалансированно».'+hint;
  }
  const amount=r.total/c.n;
+ if(!r.modified&&r.relaxedFood&&c.lo>=3800&&r.limits.bl>1e-7)return 'Бюджет сохранён. Лучший проверенный вариант — '+rub(amount,2)+' на гостя при '+nf(r.weight,0)+' г еды. Для выбранного чека нужно согласованное индивидуальное премиальное предложение (блюда или услуги с подтверждённой ценой и себестоимостью); не увеличивайте напитки и порции только ради суммы.';
  const change={...c,lo:Math.min(c.lo,Math.floor(amount)),hi:Math.max(c.hi,Math.ceil(amount))};
  if(check(change,r))return 'При сохранении состава можно '+(change.lo<c.lo?'снизить границу «От» до '+rub(change.lo):'повысить границу «До» до '+rub(change.hi))+'. Проверенный чек составит '+rub(amount,2)+' на гостя.'+hint;
  if(c.accents.length){
@@ -937,10 +962,11 @@ function deficitPanel(c,f,b){
   const grams=part.reduce((a,l)=>a+l.w,0)/c.n;
   return '<div><span>'+sharedLabels[k]+' · '+qty+' порц.</span><strong>'+kinds+' вид. · '+nf(grams,1)+' г/гость</strong></div>';
  }).join('');
- const needWeight=Math.max(0,FOOD_MAX*c.n-f.w),bound=budgetBounds(c),budget=Math.max(0,bound.hi*c.n-f.p-b.p),shortBudget=Math.max(0,bound.lo*c.n-f.p-b.p);
- return '<p class="legend">Допустимый бюджет с учётом отклонения −1% / +5%: '+rub(bound.lo,2)+(c.hasUpper?'–'+rub(bound.hi,2):' и выше')+' / гость.</p><div class="fill-grid">'+fillBox('Кухня',f,c.target.kitchenFill)+fillBox('Бар',b,c.target.barFill)+'</div><p class="legend">'+(needWeight?'До ориентира 800 г: '+nf(needWeight/c.n,1)+' г/гость ('+nf(needWeight/1000,2)+' кг всего).':'Ориентир 800 г достигнут или превышен.')+(shortBudget?' До допустимой нижней границы: '+rub(shortBudget/c.n,2)+' / гость.':'')+(c.hasUpper?' Свободный бюджет до допустимой верхней границы: '+rub(budget/c.n)+' / гость.':' Без верхней границы.')+'</p>'+(category?'<div class="category-needs"><strong>'+(c.accents.length?'Минимум по категориям':'Общий стол по категориям')+'</strong>'+category+'</div>':'');
+ const needWeight=Math.max(0,maxWeight(c)*c.n-f.w),bound=budgetBounds(c),budget=Math.max(0,bound.hi*c.n-f.p-b.p),shortBudget=Math.max(0,bound.lo*c.n-f.p-b.p);
+ return '<p class="legend">Допустимый бюджет с учётом отклонения −1% / +5%: '+rub(bound.lo,2)+(c.hasUpper?'–'+rub(bound.hi,2):' и выше')+' / гость.</p><div class="fill-grid">'+fillBox('Кухня',f,c.target.kitchenFill)+fillBox('Бар',b,c.target.barFill)+'</div><p class="legend">'+(needWeight?'До верхнего ориентира '+nf(maxWeight(c))+' г: '+nf(needWeight/c.n,1)+' г/гость ('+nf(needWeight/1000,2)+' кг всего).':'Верхний ориентир '+nf(maxWeight(c))+' г достигнут или превышен.')+(shortBudget?' До допустимой нижней границы: '+rub(shortBudget/c.n,2)+' / гость.':'')+(c.hasUpper?' Свободный бюджет до допустимой верхней границы: '+rub(budget/c.n)+' / гость.':' Без верхней границы.')+'</p>'+(category?'<div class="category-needs"><strong>'+(c.accents.length?'Минимум по категориям':'Общий стол по категориям')+'</strong>'+category+'</div>':'');
 }
 function show(c,r,tip=''){
+ if(!r.error&&!r.modified)c={...c,relaxedFood:!!r.relaxedFood,foodScale:r.foodScale||1};
  $('status').textContent='';clearGuest();current=null;const warning=$('portionWarning');warning.textContent=r.modified?manualNotes(c,r):'';warning.hidden=!warning.textContent;const banner=$('fitNotice');banner.hidden=true;banner.textContent='';
  if(r.error){banner.hidden=false;banner.textContent=r.error;$('summary').textContent='';$('order').textContent='';return;}
  const f=r.food,b=r.bar,ratio=(k,p)=>p?nf(k/p*100,1)+'%':'—';
@@ -952,7 +978,7 @@ function show(c,r,tip=''){
  if(r.limits.kf>1e-7)msg.push('Кухня ниже плана: '+fill(f.e,c.target.kitchenFill)+' порц./гость.');
  if(r.limits.bf>1e-7)msg.push('Бар ниже плана: '+fill(b.e,c.target.barFill)+' порц./гость.');
  if(missing)msg.push('Нет данных по себестоимости для '+nf(missing)+' порц. Итоговая себестоимость неполная.');
- if(!r.modified&&r.limits.bl>1e-7)msg.push('Подбор не нашёл более дорогой подходящий состав из популярных блюд с себестоимостью до 28,5%.');
+ if(!r.modified&&r.limits.bl>1e-7)msg.push('Подбор не нашёл более дорогой состав при целевой себестоимости кухни и всей сметы.');
  if(f.lines.some(l=>!(l.it.w>0)))msg.push('Не указан выход одного из блюд. Вес еды неполный.');
  if(b.lines.some(l=>!positive(l.it.ml)))msg.push('Не подтверждён объём напитка. Удалите его и добавьте с подтверждённым объёмом.');
  if(c.barMode==='dry'&&b.lines.some(l=>alcoholItem(l.it)))msg.push('Уберите алкоголь из безалкогольного меню.');
@@ -963,7 +989,7 @@ function show(c,r,tip=''){
  if(r.priceFallback)msg.push('В черновике соблюдены нормы кухни, бара и себестоимости.');
  if(r.limits.bl>1e-7)msg.push('Ниже допустимой границы бюджета на '+rub(r.limits.bl/c.n,2)+' на гостя.');
  if(r.limits.bp>1e-7)msg.push('Выше допустимой границы бюджета на '+rub(r.limits.bp/c.n,2)+' на гостя.');
- if(r.limits.wp>1e-7)msg.push('Выше ориентира 800 г на '+nf(r.weight-800,1)+' г на гостя.');
+ if(r.limits.wp>1e-7)msg.push('Выше верхнего ориентира '+nf(maxWeight(c))+' г на '+nf(r.weight-maxWeight(c),1)+' г на гостя.');
  const title=r.title??titleRules(c,f);
  if(title.outside>1e-10){
   if(title.share<.5||title.share>.7)msg.push('На акценты приходится '+nf(100*title.share,2)+'% веса кухни при норме 50–70%.');
@@ -971,7 +997,7 @@ function show(c,r,tip=''){
   for(const o of title.shares)if(o.r<minimum)msg.push('Акцент «'+ACCENT_LABEL[o.key]+'» занимает '+nf(o.r*100,2)+'% при минимуме '+nf(minimum*100,1)+'%.');
  }
  if(title.variety)msg.push('Не хватает разных блюд по акцентам: '+title.shares.filter(o=>o.diversity<titleVariety(c,ACCENT_KEYS.indexOf(o.key))).map(o=>ACCENT_LABEL[o.key]+' '+o.diversity+' из '+titleVariety(c,ACCENT_KEYS.indexOf(o.key))).join(', ')+'.');
- if(r.weight<740)msg.push('Минимум 740 г. Получилось '+nf(r.weight,1)+' г еды на гостя.');
+ if(r.weight<minWeight(c))msg.push('Минимум '+nf(minWeight(c))+' г. Получилось '+nf(r.weight,1)+' г еды на гостя.');
  if(r.limits.kc>1e-7)msg.push('Себестоимость кухни '+nf(100*f.k/f.p,2)+'% выше 28,5%.');
  if(r.limits.tc>1e-7)msg.push('Себестоимость '+nf(100*(f.k+b.k)/r.total,3)+'% выше предела '+nf(100*c.target.total,2)+'%.');
  if(!r.knownTarget)msg.push('Целевой процент себестоимости для банкета не задан.');
@@ -981,7 +1007,7 @@ function show(c,r,tip=''){
  $('status').textContent=ready?'Готово: смету можно отправить гостю.':'Черновик: отправка гостю заблокирована до прохождения всех условий.';
  const costText=(k,p,miss)=>miss?'от '+rub(k,2)+' (неполная)':rub(k,2)+' · '+ratio(k,p);
  const tableNote=c.accents.length?'':'<p class="legend"><strong>Состав стола.</strong> '+(eligibleDesserts(c).length?'Десерт выбирается по спросу и себестоимости.':'Нет подтверждённого популярного десерта в пределах целевой себестоимости. Десерт не включён.')+' Мангал и остальное горячее считаются раздельно.</p>';
- const serviceLabel='<p class="legend">Автоподбор кухни учитывает спрос A, для разнообразия — B. Себестоимость каждого блюда и кухни до 28,5%. Напитки на столе — '+nf(drinkAmounts(c,b.lines).total/c.n,1)+' мл на гостя.</p>';
+ const serviceLabel='<p class="legend">Автоподбор кухни учитывает спрос A, для разнообразия — B. Целевая себестоимость кухни до 28,5%; при расширении допускаются менее маржинальные популярные блюда, если кухня и весь банкет в целевом пределе. '+(expandedWeight(c)>1?'Расширенный стол: '+nf(minWeight(c))+'–'+nf(maxWeight(c))+' г/гость, больший ассортимент без увеличения лимитов отдельного блюда. ':'')+'Напитки на столе — '+nf(drinkAmounts(c,b.lines).total/c.n,1)+' мл на гостя.</p>';
  const detail=serviceLabel+tableNote+'<div class="cost-panel"><strong>Расчётная себестоимость</strong><strong>'+costText(f.k+b.k,r.total,missing)+'</strong><span>Кухня · до 28,5%</span><strong>'+costText(f.k,f.p,f.missing)+'</strong><span>Бар</span><strong>'+costText(b.k,b.p,b.missing)+'</strong><p class="legend">Кухня: техкарты и данные Mozg; бар: зимний файл и Mozg. Для корпоратива берётся максимальная подтверждённая с/с по четырём ресторанам. Целевой предел сырья: '+nf(c.target.total*100,1)+'%. Себестоимость не входит в гостевую смету.</p></div>';
  $('summary').innerHTML='<div class="metrics">'+stats.map(([v,k])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('')+'</div><p class="legend">Кухня '+rub(f.p)+' · Бар '+rub(b.p)+'</p>'+deficitPanel(c,f,b)+(title.shares.length?'<p class="legend">Акценты: <strong>'+nf(title.share*100,1)+'%</strong> веса еды. '+title.shares.map(o=>ACCENT_LABEL[o.key]+' '+nf(o.r*100,1)+'%').join(' · ')+'</p>':'')+detail+(ready?'<p class="message good">Подборка в допустимых пределах с сохранением целевой с/с и наполняемости.</p>':'');
  $('order').innerHTML=sectionRows([...f.lines,...b.lines],true);
@@ -991,7 +1017,7 @@ function show(c,r,tip=''){
 function fromRows(c,rows){
  const foodLines=rows.filter(x=>x.it.c!=='bar'),barLines=rows.filter(x=>x.it.c==='bar');
  const food={...fold(foodLines),lines:foodLines},bar={...fold(barLines),lines:barLines},plan={food,bar};
- return {...plan,modified:true,weight:food.w/c.n,total:food.p+bar.p,knownTarget:Number.isFinite(c.target.total)&&Number.isFinite(c.target.kitchenFill)&&Number.isFinite(c.target.barFill),limits:limits(plan,c)};
+ return {...plan,modified:true,relaxedFood:!!c.relaxedFood,foodScale:expandedWeight(c),weight:food.w/c.n,total:food.p+bar.p,knownTarget:Number.isFinite(c.target.total)&&Number.isFinite(c.target.kitchenFill)&&Number.isFinite(c.target.barFill),limits:limits(plan,c)};
 }
 function manualConfig(){const c=typedConfig();return c.n&&validBudget(c)?c:null;}
 function emptyStart(){const c=manualConfig();if(!c){$('status').textContent='Укажите число гостей и корректный диапазон бюджета.';return;}if(current&&[...current.r.food.lines,...current.r.bar.lines].length&&!window.confirm('Очистить текущую смету и начать вручную?'))return;dirty=false;show(c,fromRows(c,[]));openAdd();}
@@ -1001,7 +1027,7 @@ function switchAddMode(mode){addMode=mode;$('catalogFields').hidden=mode!=='cata
 function openAdd(){if(!manualConfig()){$('status').textContent='Укажите число гостей и корректный диапазон бюджета.';return;}$('manualPanel').hidden=false;$('addToggle').setAttribute('aria-expanded','true');refreshAddOptions();$('addStatus').textContent='';}
 function closeAdd(){$('manualPanel').hidden=true;$('addToggle').setAttribute('aria-expanded','false');}
 function addPosition(){
- const c=manualConfig(),q=Number($('addQty').value),err=msg=>$('addStatus').textContent=msg;
+ const c=current&&!dirty?current.c:manualConfig(),q=Number($('addQty').value),err=msg=>$('addStatus').textContent=msg;
  if(!c||!Number.isInteger(q)||q<1||q>5000)return err('Укажите корректные условия и целое количество от 1 до 5000.');
  if(current&&dirty)return err('Условия изменились. Сначала обновите смету или начните вручную с нуля.');
  let it;
